@@ -1,14 +1,15 @@
-import './globals.css'
+import '@fontsource-variable/space-grotesk/wght.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import './atelier.css'
+import { siteUrl } from '@/data/case-studies'
 
 export const metadata = {
-  title: 'Jaydin Morrison | Software Engineer',
+  metadataBase: new URL(siteUrl),
+  title: { default: 'Jaydin Morrison | Software Engineer & Freelance Developer', template: '%s | Jaydin Morrison' },
   description:
-    'Software Engineer crafting polished digital products, distributed systems, and AI-powered experiences.',
-  icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
-  },
+    'Jaydin Morrison is a software engineer and freelance developer building web products, backend systems, and workflow automation.',
+  openGraph: { type: 'website', siteName: 'Jaydin Morrison', locale: 'en_US' },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({ children }) {

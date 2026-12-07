@@ -1,15 +1,12 @@
+const path = require('node:path')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-    ],
-  },
+  outputFileTracingRoot: path.resolve(__dirname, '..'),
+  devIndicators: false,
   async rewrites() {
-    const apiTarget = (process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+    const apiTarget = process.env.API_PROXY_TARGET?.replace(/\/+$/, '')
+    if (!apiTarget) return []
     return [
       {
         source: '/api/:path*',

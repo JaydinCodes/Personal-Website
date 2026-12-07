@@ -1,15 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JM">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1a1d29" />
-      <stop offset="100%" stop-color="#0b0b0f" />
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ff3b30" />
-      <stop offset="100%" stop-color="#e10600" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bg)" />
-  <circle cx="20" cy="20" r="13" fill="url(#accent)" opacity="0.95" />
-  <text x="50%" y="55%" text-anchor="middle" fill="#f5f5f7" font-family="Syne, Inter, sans-serif" font-size="26" font-weight="800" letter-spacing="1">JM</text>
+  <rect width="64" height="64" rx="8" fill="#111116" />
+  <path d="M11 36c0 4 7 4 7 0V20h6v16c0 12-19 12-19 0m23 7V20h7l5 10 5-10h7v23h-6V30l-6 10-6-10v13" fill="#f1f0ec" />
+  <rect x="55" y="37" width="6" height="6" fill="#daff45" />
 </svg>

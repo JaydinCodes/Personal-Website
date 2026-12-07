@@ -1,0 +1,277 @@
+import { test, expect } from '@playwright/test'
+
+const liveSites = {
+  'the-kit-locker': 'https://kitroom-beta.vercel.app/',
+  cofffree: 'https://coffree-seven.vercel.app/',
+  'old-school-business-development': 'https://oldskool-nine.vercel.app/',
+  'maison-lacquer': 'https://nails-blue-omega.vercel.app/',
+  'wby-games': 'https://wby-delta.vercel.app/',
+}
+const slugs = ['order-matching-engine', 'portfolio-simulation', 'trajectory', 'payment-processing', 'video-platform', 'youtube-trending-analysis', 'cipher-engine', ...Object.keys(liveSites)]
+
+test('project diagrams play in view and headings reveal on scroll', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }))
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+  const heading = page.getByRole('heading', { name: 'Selected work.' })
+  const firstCard = page.locator('.project-item').first()
+  const bid = firstCard.locator('.diagram-bid').first()
+  await expect(bid).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.intro-signal')).toHaveCSS('visibility', 'hidden', { timeout: 30000 })
+  await heading.evaluate((element) => {
+    const observer = new MutationObserver(() => {
+      if (!element.style.clipPath) return
+      element.dataset.revealObserved = 'true'
+      observer.disconnect()
+    })
+    observer.observe(element, { attributes: true, attributeFilter: ['style'] })
+    element.scrollIntoView({ block: 'center' })
+  })
+  await expect(heading).toHaveAttribute('data-reveal-observed', 'true')
+  await expect(heading).toHaveCSS('clip-path', 'none')
+
+  await firstCard.scrollIntoViewIfNeeded()
+  await page.locator('.project-gallery').hover({ position: { x: 40, y: 100 } })
+  await page.evaluate(() => window.addEventListener('wheel', (event) => {
+    document.documentElement.dataset.wheelIntercepted = String(event.defaultPrevented)
+  }, { once: true }))
+  const beforeScroll = await page.evaluate(() => window.scrollY)
+  await page.mouse.wheel(0, 190)
+  await expect(page.locator('html')).toHaveAttribute('data-wheel-intercepted', 'false')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeScroll)
+  await firstCard.locator('.project-visual').evaluate((figure) => figure.scrollIntoView({ block: 'center' }))
+  await expect(bid).toHaveCSS('animation-name', 'bid-depth')
+  const start = await bid.evaluate((bar) => getComputedStyle(bar).transform)
+  await expect.poll(() => bid.evaluate((bar) => getComputedStyle(bar).transform)).not.toBe(start)
+  await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(bid).toHaveCSS('animation-name', 'none')
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await firstCard.getByRole('link', { name: /case study/iu }).click()
+  await expect(page).toHaveURL(/\/projects\/order-matching-engine$/u)
+  const detailBid = page.locator('.diagram-bid').first()
+  await page.locator('.project-visual').evaluate((figure) => figure.scrollIntoView({ block: 'center' }))
+  await expect(detailBid).toHaveCSS('animation-name', 'bid-depth')
+  const detailStart = await detailBid.evaluate((bar) => getComputedStyle(bar).transform)
+  await expect.poll(() => detailBid.evaluate((bar) => getComputedStyle(bar).transform)).not.toBe(detailStart)
+  await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
+})
+
+test('websites show animated diagrams, real screenshots and verified links', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }))
+  await page.goto('/#projects', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: 'Websites', exact: true }).click()
+  await expect(page.locator('.project-item')).toHaveCount(Object.keys(liveSites).length)
+  const siteCovers = page.locator('.project-gallery .diagram-web-art')
+  await expect(siteCovers).toHaveCount(Object.keys(liveSites).length)
+  for (const cover of await siteCovers.all()) {
+    await cover.evaluate((art) => art.closest('figure').scrollIntoView({ block: 'center' }))
+    await expect(cover).toHaveCSS('animation-name', 'diagram-arrival')
+    await expect.poll(() => cover.evaluate((art) => Boolean(art.getAnimations()[0]?.currentTime))).toBe(true)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(siteCovers.first()).toHaveCSS('animation-name', 'none')
+  await expect(page.getByRole('link', { name: 'Open live site: The Kit Locker' })).toHaveAttribute('href', liveSites['the-kit-locker'])
+  for (const [slug, site] of Object.entries(liveSites)) {
+    const route = `/projects/${slug}`
+    await expect(page.locator(`.project-gallery a[href='${route}']`)).toHaveCount(1)
+    const html = await (await request.get(route)).text()
+    expect(html).toContain(`href="${site}"`)
+  }
+  await page.getByRole('link', { name: 'Read The Kit Locker case study' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Kit Locker')
+  await expect(page.locator('.detail-feature .diagram-packets')).toHaveCount(1)
+  const walkthrough = page.getByRole('region', { name: 'Interface walkthrough' })
+  await expect(walkthrough.locator('figcaption')).toHaveCount(2)
+  await expect(walkthrough.getByText('Both paths stay visible')).toBeVisible()
+  for (const preview of await walkthrough.getByRole('img').all()) {
+    await preview.scrollIntoViewIfNeeded()
+    await expect.poll(() => preview.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
+  }
+  await expect(page.getByRole('link', { name: 'Open live site' })).toHaveAttribute('href', liveSites['the-kit-locker'])
+  await expect(page.getByRole('link', { name: 'View source' })).toHaveCount(0)
+  await page.goto('/projects/wby-games', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('link', { name: 'View source' })).toHaveAttribute('href', 'https://github.com/JaydinCodes/wby')
+})
+
+test('homepage navigation, project filters, details, services, and enquiry links', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Jaydin Morrison.')
+  await expect(page.locator('#about img')).toHaveCount(0)
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+  await page.getByRole('link', { name: 'View projects' }).click()
+  await expect(page).toHaveURL(/#projects$/)
+  const gallery = page.locator('.project-gallery')
+  await expect(gallery).toHaveCSS('display', 'grid')
+  await expect(gallery).toHaveCSS('overflow-x', 'visible')
+  expect(await gallery.evaluate((element) => element.scrollWidth)).toBe(await gallery.evaluate((element) => element.clientWidth))
+  await page.getByRole('button', { name: 'Fintech' }).click()
+  await expect(page.locator('.project-item')).toHaveCount(2)
+  await page.getByRole('link', { name: /read the portfolio simulation/iu }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Portfolio Simulation Engine')
+  await expect(page.getByRole('link', { name: 'View source' })).toHaveAttribute('href', 'https://github.com/JaydinCodes/portfolio-simulation')
+  await page.getByRole('link', { name: /next case study/iu }).click()
+  await expect(page.getByRole('link', { name: /open live preview/iu })).toHaveAttribute('href', 'https://trajectory-eta-nine.vercel.app/')
+  await page.getByRole('link', { name: 'All projects' }).click()
+  await expect(page).toHaveURL(/#projects$/)
+  await page.getByRole('link', { name: 'Services', exact: true }).click()
+  await expect(page).toHaveURL(/#services$/)
+  for (const service of await page.locator('.service-item').all()) {
+    await service.locator('summary').click()
+    await expect(service.getByRole('link')).toHaveAttribute('href', /^\/\?service=[a-z]+#project-brief$/u)
+    await expect(service.locator('li')).toHaveCount(3)
+    await service.locator('summary').click()
+  }
+  const frontend = page.getByRole('tab', { name: /frontend development/iu })
+  await frontend.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('tab', { name: /backend development/iu })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tabpanel')).toContainText('FastAPI')
+  await page.getByRole('link', { name: "Let's collaborate" }).click()
+  await expect(page).toHaveURL(/#contact$/)
+  await expect(page.getByRole('link', { name: 'Start an enquiry' })).toHaveAttribute('href', '#project-brief')
+  await expect(page.getByRole('link', { name: 'GitHub' }).first()).toHaveAttribute('href', 'https://github.com/JaydinCodes')
+  await expect(page.getByRole('link', { name: 'LinkedIn' }).first()).toHaveAttribute('href', /linkedin\.com\/in\/jaydin-morrison/u)
+  expect(errors).toEqual([])
+})
+
+test('service links preselect the project brief and prepare a draft on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#services', { waitUntil: 'domcontentloaded' })
+  const automation = page.locator('.service-item').filter({ hasText: 'Business automation' })
+  await automation.locator('summary').click()
+  await automation.getByRole('link', { name: 'Discuss this service' }).click()
+  await expect(page).toHaveURL(/\?service=automation#project-brief$/u)
+  const brief = page.getByRole('region', { name: 'Project brief' })
+  await expect(brief.getByLabel('Service')).toHaveValue('automation')
+  await expect(page.getByRole('link', { name: 'jaydenmorrison2017@gmail.com' })).toHaveAttribute('href', 'mailto:jaydenmorrison2017@gmail.com')
+  const draft = brief.getByRole('button', { name: 'Open email draft' })
+  await draft.click()
+  const goal = brief.getByLabel('What are you building?')
+  await expect(goal).toBeFocused()
+  await goal.fill('Automate weekly reports.')
+  await brief.getByLabel('Timeline').fill('Next month')
+  await brief.getByLabel('Budget').fill('R10,000')
+  await draft.click()
+  await expect(brief.getByRole('status')).toContainText('Nothing has been sent yet.')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('mobile menu, reduced motion, fallback art and overflow', async ({ browser }, testInfo) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.hero-stage')).toHaveAttribute('data-scene', 'still')
+    await expect(page.locator('.hero-stage canvas')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 844 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      const heading = page.locator('.hero-outline > span').last()
+      const lastLetter = await heading.boundingBox()
+      expect(lastLetter.x + lastLetter.width).toBeLessThanOrEqual(width)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: testInfo.outputPath('mobile.png'), animations: 'disabled' })
+    await page.setViewportSize({ width: 320, height: 568 })
+    await expect(page.locator('.tech-band')).toBeInViewport()
+    await page.setViewportSize({ width: 390, height: 844 })
+    const menu = page.getByRole('button', { name: 'Open menu' })
+    await menu.click()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeFocused()
+    await menu.click()
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Work' }).click()
+    await expect(page).toHaveURL(/#projects$/)
+    await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'Selected work.' })).toBeInViewport()
+  } finally {
+    await page.close()
+  }
+})
+
+test('desktop WebGL renders nonblank, changing pixels and supports fallback', async ({ browser }, testInfo) => {
+  test.setTimeout(90000)
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
+  try {
+    await desktop.addInitScript(() => {
+      Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 })
+      Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 })
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        return getContext.call(this, type, type === 'webgl2' ? { ...options, failIfMajorPerformanceCaveat: false } : options)
+      }
+    })
+    const errors = []
+    desktop.on('pageerror', (error) => errors.push(error.message))
+    desktop.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+    await desktop.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(desktop.locator('.hero-stage')).toHaveAttribute('data-scene', 'live', { timeout: 25000 })
+    const canvas = desktop.locator('.sculpture-live canvas')
+    const still = await canvas.screenshot()
+    const litPixels = await desktop.evaluate(async (encoded) => {
+      const raw = await fetch(`data:image/png;base64,${encoded}`)
+      const picture = await createImageBitmap(await raw.blob())
+      const sample = new OffscreenCanvas(picture.width, picture.height).getContext('2d')
+      sample.drawImage(picture, 0, 0)
+      const { data } = sample.getImageData(0, 0, picture.width, picture.height)
+      let lit = 0
+      for (let index = 0; index < data.length; index += 4) if (data[index] > 130 || data[index + 1] > 130) lit++
+      return lit
+    }, still.toString('base64'))
+    expect(litPixels).toBeGreaterThan(1500)
+    await desktop.mouse.move(1100, 300)
+    await expect.poll(async () => (await canvas.screenshot()).equals(still)).toBe(false)
+    expect(await desktop.evaluate(() => document.documentElement.scrollWidth)).toBe(1440)
+    await expect(desktop.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
+    await desktop.screenshot({ path: testInfo.outputPath('desktop.png'), animations: 'disabled' })
+    await desktop.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (!type.startsWith('webgl')) return getContext.call(this, type, ...args)
+        document.documentElement.dataset.testWebglProbe = 'blocked'
+        return null
+      }
+    })
+    await desktop.reload({ waitUntil: 'domcontentloaded' })
+    await expect(desktop.locator('html')).toHaveAttribute('data-test-webgl-probe', 'blocked')
+    await expect(desktop.locator('.hero-stage')).toHaveAttribute('data-scene', 'still')
+    await expect(desktop.locator('.hero-stage canvas')).toHaveCount(0)
+    await expect(desktop.getByRole('link', { name: 'View projects' })).toBeVisible()
+    await desktop.screenshot({ path: testInfo.outputPath('webgl-fallback.png'), animations: 'disabled' })
+    expect(errors).toEqual([])
+  } finally {
+    await desktop.close()
+  }
+})
+
+test('all project routes, robot policy, sitemap, static art, and OG image respond', async ({ request }) => {
+  for (const slug of slugs) {
+    const response = await request.get(`/projects/${slug}`)
+    expect(response.ok()).toBe(true)
+    expect(await response.text()).toContain(`https://jaydinmorrison.vercel.app/projects/${slug}`)
+  }
+  expect((await request.get('/projects/unknown')).status()).toBe(404)
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  for (const slug of slugs) expect(sitemap).toContain(`/projects/${slug}`)
+  expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://jaydinmorrison.vercel.app/sitemap.xml')
+  const share = await request.get('/opengraph-image')
+  expect(share.ok()).toBe(true)
+  expect(share.headers()['content-type']).toContain('image/png')
+  expect((await share.body()).length).toBeGreaterThan(10000)
+  expect((await request.get('/sculpture.webp')).headers()['content-type']).toContain('image/webp')
+  expect((await request.get('/cipher-regression.png')).ok()).toBe(true)
+})

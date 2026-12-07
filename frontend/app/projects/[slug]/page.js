@@ -1,0 +1,89 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Code2 } from 'lucide-react'
+import ProjectVisual from '@/components/ProjectVisual'
+import SiteNav from '@/components/layout/SiteNav'
+import { Experience } from '@/components/Experience'
+import { projectRepo, projects } from '@/data/case-studies'
+
+function AnnotatedScreenshot({ capture, mobile = false }) {
+  const number = mobile ? '02' : '01'
+  const [left, top] = capture.note.point
+  return <figure className={`walkthrough-figure${mobile ? ' walkthrough-mobile' : ''}`}>
+    <p className="eyebrow walkthrough-device">{mobile ? 'Mobile' : 'Desktop'}</p>
+    <div className="walkthrough-frame">
+      <Image src={capture.src} alt={capture.alt} width={mobile ? 780 : 1120} height={mobile ? 1688 : 700} sizes={mobile ? '(max-width: 360px) 90vw, 280px' : '(max-width: 760px) 94vw, 850px'} />
+      <span className="walkthrough-pin" style={{ left: `${left}%`, top: `${top}%` }} aria-hidden="true">{number}</span>
+    </div>
+    <figcaption><span className="eyebrow" aria-hidden="true">{number} /</span><div><strong>{capture.note.title}</strong><p>{capture.note.text}</p></div></figcaption>
+  </figure>
+}
+
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }))
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+  const project = projects.find((item) => item.slug === slug)
+  if (!project) return {}
+  const url = `/projects/${project.slug}`
+  return {
+    title: project.title,
+    description: project.description,
+    alternates: { canonical: url },
+    openGraph: { title: `${project.title} | Jaydin Morrison`, description: project.description, url, type: 'website' },
+  }
+}
+
+export default async function ProjectPage({ params }) {
+  const { slug } = await params
+  const index = projects.findIndex((item) => item.slug === slug)
+  if (index < 0) notFound()
+  const project = projects[index]
+  const source = projectRepo(project)
+  const next = projects[(index + 1) % projects.length]
+  const sections = [['The problem', project.problem], ['My contribution', project.contribution], ['Engineering challenge', project.challenge], ['Architecture', project.architecture]]
+
+  return <>
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <SiteNav />
+    <Experience><main id="main-content" className="shell detail-page" tabIndex={-1}>
+      <Link className="text-link detail-back" href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
+      <header className="detail-intro">
+        <p className="eyebrow section-mark"><span>{project.number} /</span> {project.type}</p>
+        <h1>{project.title}</h1>
+        <p>{project.description}</p>
+        <div className="detail-actions">
+          {project.demo && project.preview && <a className="site-button primary-button" href={project.demo} target="_blank" rel="noreferrer">Open live site <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {source && <a className={`site-button ${project.preview ? 'outline-button' : 'primary-button'}`} href={source} target="_blank" rel="noreferrer"><Code2 size={17} aria-hidden="true" /> View source <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {project.demo && !project.preview && <a className="site-button outline-button" href={project.demo} target="_blank" rel="noreferrer">Open live preview <ArrowUpRight size={17} aria-hidden="true" /></a>}
+        </div>
+      </header>
+      <div className={`detail-feature${project.tech.length ? '' : ' detail-feature-wide'}`} data-reveal>
+        <ProjectVisual key={project.slug} project={project} />
+        {project.tech.length > 0 && <aside className="detail-stack" aria-labelledby="detail-stack-heading">
+          <h2 id="detail-stack-heading" className="eyebrow">Technology</h2>
+          <ul>{project.tech.map((item) => <li key={item}>{item}</li>)}</ul>
+        </aside>}
+      </div>
+      {project.preview && <section className="detail-walkthrough" aria-labelledby="walkthrough-heading">
+        <h2 id="walkthrough-heading" data-reveal-text>Interface walkthrough</h2>
+        <div className="walkthrough-pair" data-reveal>
+          <AnnotatedScreenshot capture={project.preview} />
+          <AnnotatedScreenshot capture={project.preview.mobile} mobile />
+        </div>
+      </section>}
+      <div className="detail-notes">{sections.map(([heading, text], sectionIndex) => <section key={heading}><span className="eyebrow">0{sectionIndex + 1} /</span><h2 data-reveal-text>{heading}</h2><p data-reveal>{text}</p></section>)}</div>
+      {project.screenshot && <figure className="detail-screenshot" data-reveal>
+        <Image src="/cipher-regression.png" width={1477} height={576} sizes="(max-width: 760px) 94vw, 980px" alt="TuringBot screenshot showing the fitted curve against noise samples" />
+        <figcaption>Symbolic regression run from the <a href={project.screenshot} target="_blank" rel="noreferrer">project repository <ArrowUpRight size={14} aria-hidden="true" /></a></figcaption>
+      </figure>}
+      <div className="detail-next">
+        <Link href="/#project-brief" className="text-link">Discuss a project <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link href={`/projects/${next.slug}`} className="next-case"><span className="eyebrow">Next case study / {next.number}</span><strong>{next.title}</strong><ArrowRight size={23} aria-hidden="true" /></Link>
+      </div>
+    </main></Experience>
+  </>
+}

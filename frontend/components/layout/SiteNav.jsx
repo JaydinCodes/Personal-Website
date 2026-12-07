@@ -1,0 +1,44 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+
+const links = [['about', 'About'], ['projects', 'Work'], ['services', 'Services'], ['stack', 'Stack']]
+
+export default function SiteNav() {
+  const [open, setOpen] = useState(false)
+  const button = useRef(null)
+  const reduced = useReducedMotion()
+
+  useEffect(() => {
+    if (!open) return
+    const desktop = window.matchMedia('(min-width: 761px)')
+    const close = () => setOpen(false)
+    function handleKey(event) {
+      if (event.key !== 'Escape') return
+      close()
+      button.current?.focus()
+    }
+    window.addEventListener('keydown', handleKey)
+    desktop.addEventListener('change', close)
+    return () => {
+      window.removeEventListener('keydown', handleKey)
+      desktop.removeEventListener('change', close)
+    }
+  }, [open])
+
+  return <header className="site-header">
+    <div className="shell nav-inner">
+      <a href="/#top" className="wordmark" aria-label="Jaydin Morrison home"><span>JM<span>.</span></span><span className="wordmark-name">JAYDIN<br />MORRISON</span></a>
+      <nav className="desktop-nav" aria-label="Main navigation">{links.map(([id, label]) => <a href={`/#${id}`} key={id}>{label}</a>)}</nav>
+      <a className="header-contact" href="/#contact">Let&apos;s talk <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <button ref={button} className="nav-toggle icon-button" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
+    </div>
+    <AnimatePresence>
+      {open && <motion.nav id="mobile-navigation" aria-label="Mobile navigation" className="mobile-nav" initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 1 } : { opacity: 0, y: -8 }} transition={{ duration: reduced ? 0 : 0.2 }}>
+        {([...links, ['contact', 'Contact']]).map(([id, label]) => <a key={id} href={`/#${id}`} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={18} aria-hidden="true" /></a>)}
+      </motion.nav>}
+    </AnimatePresence>
+  </header>
+}

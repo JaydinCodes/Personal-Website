@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build:
@@ -26,23 +26,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
           cache: 'npm'
-          cache-dependency-path: |
-            middleware/package-lock.json
-            frontend/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install root dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Install middleware dependencies
-        run: npm install --prefix middleware
-
-      - name: Install frontend dependencies
-        run: npm install --prefix frontend
+      - name: Lint frontend and test enquiry handler
+        run: |
+          npm run lint:frontend
+          npm run test:enquiry --workspace frontend
 
       - name: Build Next.js frontend
-        run: npm run build --prefix frontend
+        run: npm run build:frontend
+
+      - name: Test production frontend with Chromium
+        run: |
+          npm exec --workspace frontend -- playwright install --with-deps chromium
+          npm run test:e2e --workspace frontend
 
       # ---------- Python setup ----------
       - name: Setup Python
@@ -71,13 +73,6 @@ jobs:
           python manage.py migrate --noinput
           python manage.py check
 
-      # ---------- Optional: Add actual tests when ready ----------
-      - name: Run backend tests (when implemented)
-        run: |
-          cd backend
-          # python manage.py test
-          echo "Backend tests: TODO - implement with 'python manage.py test'"
-
-      - name: Frontend lint check
-        run: |
-          echo "Frontend build verified via Next.js"
+      - name: Test Django backend
+        working-directory: backend
+        run: python manage.py test

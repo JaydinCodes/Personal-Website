@@ -6,11 +6,12 @@
     "middleware"
   ],
   "scripts": {
-    "install:all": "npm install --prefix frontend && npm install --prefix middleware",
-    "dev:frontend": "npm run dev --prefix frontend",
-    "dev:middleware": "npm run dev --prefix middleware",
-    "build:frontend": "npm run build --prefix frontend",
-    "heroku-postbuild": "npm install --prefix frontend && rm -rf frontend/.next && npm run build --prefix frontend"
+    "install:all": "npm install",
+    "dev:frontend": "npm run dev --workspace frontend --",
+    "dev:middleware": "npm run dev --workspace middleware --",
+    "build:frontend": "npm run build --workspace frontend --",
+    "lint:frontend": "npm run lint --workspace frontend --",
+    "heroku-postbuild": "npm run build:frontend"
   },
   "dependencies": {}
 }
