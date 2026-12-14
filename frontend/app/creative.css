@@ -224,3 +224,6 @@ body{background:var(--base);color:var(--ink)}
 @keyframes creative-page-out{to{opacity:0;transform:translateY(-12px)}}
 @keyframes creative-page-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.creative-stage :is(.scene-rotor,.scene-object),.creative-hero :is(.hero-line>span,[data-hero-enter],.creative-scroll-cue i){animation:none!important;transform:none!important}.hero-motion-control{display:none}.showcase-row:hover :is(.showcase-screen,.showcase-brand-art){transform:none}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+
+.showcase-row[data-showcase='risk']{background:radial-gradient(ellipse at 80% 72%,#443663,transparent 62%),linear-gradient(120deg,#111218,#211b32)}
+.showcase-row[data-showcase='analytics']{background:radial-gradient(ellipse at 80% 72%,#254b67,transparent 62%),linear-gradient(120deg,#101419,#14232e)}

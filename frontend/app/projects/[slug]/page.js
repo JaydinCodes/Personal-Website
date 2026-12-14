@@ -57,9 +57,9 @@ export default async function ProjectPage({ params }) {
         <h1>{project.title}</h1>
         <p>{project.description}</p>
         <div className="detail-actions">
-          {project.demo && project.preview && <a className="site-button primary-button" href={project.demo} target="_blank" rel="noreferrer">Open live site <ArrowUpRight size={17} aria-hidden="true" /></a>}
-          {source && <a className={`site-button ${project.preview ? 'outline-button' : 'primary-button'}`} href={source} target="_blank" rel="noreferrer"><Code2 size={17} aria-hidden="true" /> View source <ArrowUpRight size={17} aria-hidden="true" /></a>}
-          {project.demo && !project.preview && <a className="site-button outline-button" href={project.demo} target="_blank" rel="noreferrer">Open live preview <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {project.demo && (project.preview || project.standaloneApp) && <a className="site-button primary-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">{project.standaloneApp ? 'Launch app' : 'Open live site'} <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {source && <a className={`site-button ${project.preview || project.standaloneApp ? 'outline-button' : 'primary-button'}`} data-magnetic href={source} target="_blank" rel="noreferrer"><Code2 size={17} aria-hidden="true" /> View source <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {project.demo && !project.preview && !project.standaloneApp && <a className="site-button outline-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">Open live preview <ArrowUpRight size={17} aria-hidden="true" /></a>}
         </div>
       </header>
       <div className={`detail-feature${project.tech.length ? '' : ' detail-feature-wide'}`} data-reveal>
@@ -84,7 +84,7 @@ export default async function ProjectPage({ params }) {
       </figure>}
       <div className="detail-next">
         <Link href="/#project-brief" className="text-link">Discuss a project <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        <ProjectTransitionLink href={`/projects/${next.slug}`} className="next-case"><span className="eyebrow">Next case study / {next.number}</span><strong>{next.title}</strong><ArrowRight size={29} aria-hidden="true" /></ProjectTransitionLink>
+        <ProjectTransitionLink href={`/projects/${next.slug}`} className="next-case" data-magnetic><span className="eyebrow">Next case study / {next.number}</span><strong>{next.title}</strong><ArrowRight size={29} aria-hidden="true" /></ProjectTransitionLink>
       </div>
     </main></Experience>
   </>

@@ -6,6 +6,7 @@ export const siteUrl = 'https://jaydinmorrison.vercel.app'
 export const projects = [
   {
     slug: 'order-matching-engine', repo: 'order-matching-engine',
+    demo: 'https://order-matching-engine-1bhw.vercel.app/', standaloneApp: true,
     title: 'Order Matching Engine', category: 'Systems', theme: 'lime', art: 'book',
     type: 'Systems engineering / C++20', tech: ['C++20', 'Make', 'Linux perf'],
     description: 'A limit-order book with price-time priority and a deterministic benchmark harness.',
@@ -33,6 +34,7 @@ export const projects = [
   },
   {
     slug: 'portfolio-simulation', repo: 'portfolio-simulation',
+    demo: 'https://portfolio-simulation-j6r3.vercel.app/', standaloneApp: true,
     title: 'Portfolio Simulation Engine', category: 'Fintech', theme: 'violet', art: 'risk',
     type: 'Quantitative research / R', tech: ['R', 'Shiny', 'plumber', 'renv'],
     description: 'A reproducible simulation tool for comparing downside risk across market scenarios.',
@@ -142,6 +144,7 @@ export const projects = [
   },
   {
     slug: 'youtube-trending-analysis', repo: 'Youtube-Trending-Video-Analysis',
+    demo: 'https://youtubetrending-ten.vercel.app/', standaloneApp: true,
     title: 'YouTube Trending Video Analysis', category: 'Data', theme: 'blue', art: 'bars',
     type: 'Data engineering / Batch ETL', tech: ['Python', 'pandas', 'SQL', 'Jupyter'],
     description: 'A batch pipeline that turns raw trending-video data into query-ready datasets.',

@@ -1,0 +1,61 @@
+/* Motion-only refinement of the approved carbon / lime composition.
+   Separate layers: reveal mask -> scroll depth -> existing hover transform. */
+.showcase-reveal,.showcase-depth { position:relative; min-width:0; }
+.showcase-reveal { padding-block:7px 12px; }
+.showcase-art { z-index:1; }
+.showcase-number { position:relative; z-index:2; }
+.showcase-row { --motion-accent:213,255,114; }
+.showcase-row[data-showcase='market'] { --motion-accent:255,152,139; }
+.showcase-row[data-showcase='education'] { --motion-accent:185,163,255; }
+.showcase-row[data-showcase='risk'] { --motion-accent:212,186,255; }
+.showcase-row[data-showcase='analytics'] { --motion-accent:143,197,255; }
+.showcase-motion-line { position:absolute; bottom:0; left:30px; width:calc(100% - 60px); height:1px; transform-origin:left; background:linear-gradient(90deg,rgba(var(--motion-accent),.58),transparent 75%); pointer-events:none; opacity:.65; }
+.showcase-row::after { content:''; position:absolute; z-index:0; inset:0; pointer-events:none; background:radial-gradient(ellipse 55% 85% at var(--spot-x,75%) var(--spot-y,50%),rgba(var(--motion-accent),.13),transparent 75%); opacity:0; transition:opacity .4s var(--motion-ease); }
+.showcase-row[data-spotlight='active']::after { opacity:1; }
+.creative-about-art::after,.creative-contact::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 45% 55% at var(--spot-x,50%) var(--spot-y,50%),#d5ff7218,transparent 75%); opacity:0; transition:opacity .4s; }
+.creative-about-art[data-spotlight='active']::after,.creative-contact[data-spotlight='active']::after { opacity:1; }
+.kinetic-type-line { display:inline-block; max-width:100%; }
+[data-magnetic] { translate:var(--magnet-x,0px) var(--magnet-y,0px); }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  [data-magnetic] { transition:translate .24s var(--motion-ease),background .24s,color .24s,border-color .24s; }
+  [data-magnetic]:focus-visible { translate:0 0; }
+  .showcase-source,.showcase-all .text-link,.creative-home .social-links a { text-underline-offset:5px; }
+  .showcase-source:hover,.showcase-all .text-link:hover,.creative-home .social-links a:hover { text-decoration:underline; }
+  .showcase-actions :is(a,button) svg,.next-case svg { transition:transform .35s var(--motion-ease); }
+  .showcase-actions a:hover svg { transform:translate(3px,-3px); }
+  .next-case:hover svg { transform:translateX(7px); }
+  .showcase-row[data-showcase='vision']:hover .showcase-screen { transform:rotateX(2deg) rotateY(-2deg) rotateZ(0) scale(1.035); }
+  .showcase-row[data-showcase='market']:hover .showcase-screen { transform:rotateX(4deg) rotateY(5deg) rotateZ(0) scale(1.035); }
+  .showcase-row[data-showcase='education']:hover .showcase-brand-art { transform:rotate(1deg) scale(1.035); }
+  .showcase-row[data-showcase='risk']:hover .showcase-screen { transform:rotateX(-3deg) rotateY(-3deg) rotateZ(0) scale(1.045); }
+  .showcase-row[data-showcase='analytics']:hover .showcase-screen { transform:rotateX(0) rotateY(-5deg) rotateZ(1deg) scale(1.035); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* A short directional light pass on entrance, not another infinite loop. */
+  .showcase-row[data-motion-reveal='playing'] .showcase-art::after { content:''; position:absolute; inset:8% 4%; z-index:2; border-radius:9px; pointer-events:none; background:linear-gradient(115deg,transparent 30%,rgba(var(--motion-accent),.15) 48%,transparent 64%); animation:project-light-pass .9s var(--motion-ease) both; }
+  html[data-route-motion='outgoing'][data-route-shared='title'] [data-transition-title='source'] { view-transition-name:portfolio-title; }
+  html[data-route-motion='incoming'][data-route-shared='title'] .creative-detail h1 { view-transition-name:portfolio-title; }
+  html[data-route-motion]::view-transition-old(root) { animation:portfolio-out .32s cubic-bezier(.4,0,.7,1) both; mix-blend-mode:normal; }
+  html[data-route-motion]::view-transition-new(root) { animation:portfolio-in .5s var(--motion-ease) both; mix-blend-mode:normal; }
+  html[data-route-motion]::view-transition-group(portfolio-title) { animation-duration:.5s; animation-timing-function:var(--motion-ease); z-index:2; }
+  html[data-route-motion]::view-transition-old(portfolio-title) { animation:portfolio-title-out .2s ease both; mix-blend-mode:normal; }
+  html[data-route-motion]::view-transition-new(portfolio-title) { animation:portfolio-title-in .42s var(--motion-ease) both; mix-blend-mode:normal; }
+}
+@keyframes project-light-pass { from {opacity:0;transform:translateX(-8%)} 45% {opacity:1} to {opacity:0;transform:translateX(8%)} }
+@keyframes portfolio-out { to { opacity:0;transform:translateY(-16px) scale(.99); } }
+@keyframes portfolio-in { from { opacity:0;transform:translateY(22px);clip-path:inset(4% 0 0); } to { opacity:1;transform:none;clip-path:inset(0); } }
+@keyframes portfolio-title-out { to { opacity:0; } }
+@keyframes portfolio-title-in { from { opacity:0; } to { opacity:1; } }
+@media(max-width:760px) {
+  .showcase-number{position:absolute;}
+  .showcase-reveal{padding-block:4px 8px}
+  .showcase-motion-line{left:16px;width:calc(100% - 32px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-magnetic]{translate:none!important;transition:none!important}
+  .showcase-row::after,.creative-contact::after,.creative-about-art::after{opacity:0;transition:none}
+  .showcase-row:hover :is(.showcase-screen,.showcase-brand-art){transform:none!important;transition:none}
+  .showcase-reveal,.showcase-depth,.kinetic-type-line{transform:none!important;clip-path:none!important}
+  .showcase-actions svg,.next-case svg{transition:none!important;transform:none!important}
+  ::view-transition-old(root),::view-transition-new(root),::view-transition-group(root){animation:none!important}
+}
