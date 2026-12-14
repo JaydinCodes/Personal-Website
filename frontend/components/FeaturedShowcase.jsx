@@ -8,6 +8,8 @@ const selected = [
   { slug:'footballengineering', label:'COMPUTER VISION / SPORTS ANALYTICS', tone:'vision' },
   { slug:'order-matching-engine', label:'TRADING SYSTEMS / MARKET INFRASTRUCTURE', tone:'market' },
   { slug:'project-odysseus', label:'EDUCATION / BUSINESS PLATFORM', tone:'education' },
+  { slug:'portfolio-simulation', label:'QUANTITATIVE FINANCE / RISK ANALYTICS', tone:'risk' },
+  { slug:'youtube-trending-analysis', label:'DATA ENGINEERING / ANALYTICS', tone:'analytics' },
 ]
 
 function ProjectArtwork({project}) {

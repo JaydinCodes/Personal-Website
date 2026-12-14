@@ -38,8 +38,8 @@ export function ProjectGallery() {
             <span className="project-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span>
           </div>
         </ProjectTransitionLink>
-        <a className="project-external" href={project.demo || projectRepo(project)} target="_blank" rel="noreferrer" aria-label={`${project.demo ? 'Open live site' : 'View source'}: ${project.title}`}>
-          {project.demo ? 'Live site' : 'Source code'} <ArrowUpRight size={15} aria-hidden="true" />
+        <a className="project-external" href={project.demo || projectRepo(project)} target="_blank" rel="noreferrer" aria-label={`${project.standaloneApp ? 'Launch app' : project.demo ? 'Open live site' : 'View source'}: ${project.title}`}>
+          {project.standaloneApp ? 'Launch app' : project.demo ? 'Live site' : 'Source code'} <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </motion.article>)}
     </div>

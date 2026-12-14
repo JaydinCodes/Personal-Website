@@ -249,12 +249,12 @@ test('all project routes, robot policy, sitemap, static art, and OG image respon
   expect((await request.get('/cipher-regression.png')).ok()).toBe(true)
 })
 
-test('selected work has three vertical showcases, truthful links and a complete archive', async ({page},testInfo)=>{
+test('selected work has five vertical showcases, truthful links and a complete archive', async ({page},testInfo)=>{
   await page.setViewportSize({width:1440,height:900})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/#projects',{waitUntil:'domcontentloaded'})
   const rows=page.locator('.showcase-row')
-  await expect(rows).toHaveCount(3)
+  await expect(rows).toHaveCount(5)
   await expect(rows.nth(0).locator('h3')).toHaveText('FootballEngineering')
   await expect(rows.nth(1).locator('h3')).toHaveText('Order Matching Engine')
   await expect(rows.nth(2).locator('h3')).toHaveText('Project Odysseus')
@@ -359,7 +359,7 @@ test('creative showcase and archive fit mobile without hiding overflowing conten
     await page.setViewportSize({width,height:844})
     await page.goto('/#projects',{waitUntil:'domcontentloaded'})
     const rows=page.locator('.showcase-row')
-    await expect(rows).toHaveCount(3)
+    await expect(rows).toHaveCount(5)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     for(const row of await rows.all()){
       const box=await row.boundingBox()
@@ -373,4 +373,25 @@ test('creative showcase and archive fit mobile without hiding overflowing conten
   await page.setViewportSize({width:390,height:844})
   await page.goto('/',{waitUntil:'domcontentloaded'})
   await page.screenshot({path:testInfo.outputPath('creative-mobile.png'),animations:'disabled'})
+})
+
+
+test('standalone applications are linked from featured work, archive and case studies', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const apps={"order-matching-engine":"https://order-matching-engine-1bhw.vercel.app/","portfolio-simulation":"https://portfolio-simulation-j6r3.vercel.app/","youtube-trending-analysis":"https://youtubetrending-ten.vercel.app/"}
+  await page.goto('/#projects',{waitUntil:'domcontentloaded'})
+  for(const [slug,url] of Object.entries(apps)){
+    const row=page.locator('.showcase-row').filter({has:page.locator('a[href="/projects/'+slug+'"]')})
+    await expect(row.getByRole('link',{name:'Launch app'})).toHaveAttribute('href',url)
+    await expect(row.getByRole('link',{name:'Launch app'})).toHaveAttribute('target','_blank')
+  }
+  await page.goto('/projects',{waitUntil:'domcontentloaded'})
+  for(const [slug,url] of Object.entries(apps)){
+    await expect(page.locator('.project-item[data-project="'+slug+'"]').getByRole('link',{name:/Launch app/})).toHaveAttribute('href',url)
+  }
+  for(const [slug,url] of Object.entries(apps)){
+    await page.goto('/projects/'+slug,{waitUntil:'domcontentloaded'})
+    await expect(page.getByRole('link',{name:'Launch app'})).toHaveAttribute('href',url)
+    await expect(page.getByRole('link',{name:'View source'})).toBeVisible()
+  }
 })
