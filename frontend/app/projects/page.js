@@ -18,7 +18,7 @@ export default function ProjectsPage() {
     <StructuredData value={archiveSchema(projects)}/>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <SiteNav/>
-    <Experience>
+    <Experience lightweight>
       <main className="creative-archive" id="main-content" tabIndex={-1}>
         <header className="shell creative-archive-intro">
           <Link href="/#projects" className="text-link"><ArrowLeft size={17} aria-hidden="true"/> Featured work</Link>

@@ -60,7 +60,7 @@ export default async function ProjectPage({ params }) {
       <div className={profile ? "case-opening" : "standard-case-opening"} data-spotlight-target={profile ? true : undefined}>
       <header className="detail-intro">
         <p className="eyebrow section-mark"><span>{project.number} /</span> {project.type}{project.status && <span className="detail-status"> / {project.status}</span>}</p>
-        <h1>{project.title}</h1>
+        <h1>{project.slug === 'footballengineering' ? <><span className="case-title-word">Football</span><wbr/><span className="case-title-word">Engineering</span></> : project.title}</h1>
         {profile && <div className="case-thesis">{profile.thesis}</div>}
         <p>{project.description}</p>
         <div className="detail-actions">

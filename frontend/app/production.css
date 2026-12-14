@@ -8,3 +8,16 @@
   .case-pipeline-stages li[data-selected='true'],.project-filters button[aria-pressed='true']{outline:2px solid Highlight}
   .reading-progress,.portfolio-cursor,.creative-terrain,.creative-contact-terrain{display:none!important}
 }
+
+/* Keep the compound brand name intact, with a purposeful optional break. */
+.bespoke-detail[data-case-style='vision'] .detail-intro h1{overflow-wrap:normal;word-break:normal}
+.case-title-word{white-space:nowrap}
+.bespoke-detail[data-case-style='vision'] .detail-intro h1{font-size:clamp(34px,5.2vw,82px)}
+@media(max-width:760px){
+  .bespoke-detail[data-case-style='vision'] .detail-intro h1{font-size:clamp(32px,8.5vw,58px)}
+}
+/* Match each existing showcase diagram to its editorial colour family. */
+.showcase-row[data-showcase='risk'] .showcase-screen .project-visual{--diagram-color:#d5c3ff;--diagram-bg:#1a1529}
+.showcase-row[data-showcase='analytics'] .showcase-screen .project-visual{--diagram-color:#9dd5ff;--diagram-bg:#10202f}
+.showcase-row[data-showcase='risk'] .showcase-screen .project-visual,
+.showcase-row[data-showcase='analytics'] .showcase-screen .project-visual{background:radial-gradient(ellipse at 53% 92%,color-mix(in srgb,var(--diagram-color) 12%,transparent),transparent 71%),repeating-linear-gradient(0deg,transparent 0 23px,#ffffff0b 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#ffffff0b 23px 24px),var(--diagram-bg)}
