@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code2 } from 'lucide-react'
 import ProjectVisual from '@/components/ProjectVisual'
-import { CaseStudyDemo } from '@/components/ProjectPlayground'
 import SiteNav from '@/components/layout/SiteNav'
 import { Experience } from '@/components/Experience'
 import { ProjectTransitionLink } from '@/components/RouteTransitions'
@@ -51,8 +50,8 @@ export default async function ProjectPage({ params }) {
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <SiteNav />
-    <Experience><main id="main-content" className="shell detail-page experiment-detail" data-project={project.slug} tabIndex={-1}>
-      <Link className="text-link detail-back" href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
+    <Experience><main id="main-content" className="shell detail-page creative-detail" data-project={project.slug} tabIndex={-1}>
+      <Link className="text-link detail-back" href="/projects"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
       <header className="detail-intro">
         <p className="eyebrow section-mark"><span>{project.number} /</span> {project.type}{project.status && <span className="detail-status"> / {project.status}</span>}</p>
         <h1>{project.title}</h1>
@@ -70,7 +69,7 @@ export default async function ProjectPage({ params }) {
           <ul>{project.tech.map((item) => <li key={item}>{item}</li>)}</ul>
         </aside>}
       </div>
-      <CaseStudyDemo slug={project.slug} />
+      {project.showcase && <figure className="creative-detail-output" data-reveal><Image src={project.showcase.src} alt={project.showcase.alt} width={1200} height={600} sizes="(max-width: 760px) 94vw, 1100px" style={{width:"100%",height:"auto"}}/><figcaption>{project.showcase.label}</figcaption></figure>}
       {project.preview && <section className="detail-walkthrough" aria-labelledby="walkthrough-heading">
         <h2 id="walkthrough-heading" data-reveal-text>Interface walkthrough</h2>
         <div className="walkthrough-pair" data-reveal>

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 
-const links = [['playground', 'Lab'], ['about', 'About'], ['projects', 'Work'], ['services', 'Services'], ['stack', 'Stack']]
+const links = [['projects', 'Work'], ['about', 'About'], ['services', 'Capabilities']]
 
 export default function SiteNav() {
   const [open, setOpen] = useState(false)
@@ -19,7 +19,7 @@ export default function SiteNav() {
     let frame = 0
     const update = () => {
       frame = 0
-      const sections = [...links, ['contact', 'Contact']].map(([id]) => document.getElementById(id)).filter(Boolean)
+      const sections = [...links, ['contact', 'Contact']].map(([id]) => document.getElementById(id)).filter(Boolean).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)
       const current = sections.filter((section) => section.getBoundingClientRect().top <= Math.min(260, window.innerHeight * 0.35)).at(-1)
       setActive(current?.id || null)
     }
@@ -49,9 +49,9 @@ export default function SiteNav() {
 
   return <header className="site-header">
     <div className="shell nav-inner">
-      <a href="/#top" className="wordmark" aria-label="Jaydin Morrison home"><span>JM<span>.</span></span><span className="wordmark-name">JAYDIN<br />MORRISON</span></a>
-      <nav className="desktop-nav" aria-label="Main navigation">{links.map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={pathname === "/" && active === id ? "location" : undefined}>{label}</a>)}</nav>
-      <a className="header-contact" href="/#contact" aria-current={pathname === "/" && active === "contact" ? "location" : undefined}>Let&apos;s talk <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <a href="/#top" className="wordmark" aria-label="Jaydin Morrison home"><span>JM<span>/</span></span></a>
+      <nav className="desktop-nav" aria-label="Main navigation">{[...links, ['contact', 'Contact']].map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={pathname === "/" && active === id ? "location" : undefined}>{label}</a>)}</nav>
+      <a className="header-contact" href="/#contact" aria-current={pathname === "/" && active === "contact" ? "location" : undefined}>Let&apos;s build <ArrowUpRight size={16} aria-hidden="true" /></a>
       <button ref={button} className="nav-toggle icon-button" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
     </div>
     <AnimatePresence>
