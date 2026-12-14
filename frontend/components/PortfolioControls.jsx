@@ -61,7 +61,7 @@ export function FeaturedWork() {
       </div>
     </div>
     <div ref={track} className="featured-track" data-native-scroll>
-      {featured.map((project, index) => <article className="feature-card" key={project.slug}>
+      {featured.map((project, index) => <article className="feature-card" data-project={project.slug} key={project.slug}>
         <ProjectTransitionLink href={'/projects/' + project.slug} aria-label={'Explore featured project: ' + project.title}>
           <div className="feature-cover">
             {project.preview ? <div className="feature-site-preview">
@@ -97,7 +97,7 @@ export function ProjectGallery() {
       </div>
     </div>
     <div className="shell project-gallery" data-native-scroll data-featured={category === 'All'}>
-      {items.map((project) => <motion.article key={project.slug} className="project-item" layout={ready && !reduced ? "position" : false} initial={ready && !reduced && category !== "All" ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
+      {items.map((project) => <motion.article key={project.slug} className="project-item" data-project={project.slug} layout={ready && !reduced ? "position" : false} initial={ready && !reduced && category !== "All" ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
         <ProjectTransitionLink href={`/projects/${project.slug}`} className="project-link" aria-label={`Read ${project.title.startsWith('The ') ? '' : 'the '}${project.title} case study`}>
           <ProjectVisual project={project} />
           <div className="project-info">
