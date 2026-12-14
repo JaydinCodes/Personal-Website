@@ -17,6 +17,7 @@ export function Experience({ children }) {
       ])
       if (cancelled) return
       gsap.registerPlugin(ScrollTrigger)
+      node.dataset.motionEngine = 'ready'
       const media = gsap.matchMedia()
 
       // The root owns every animation and disposes it when a route unmounts.
@@ -41,38 +42,32 @@ export function Experience({ children }) {
         gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2, invalidateOnRefresh: true } })
         const hero = node.querySelector('.hero')
         if (hero) {
-          const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
-          intro.fromTo('.intro-signal', { autoAlpha: 1, scaleX: 0 }, { scaleX: 1, duration: 0.42 }, 0)
-            .to('.intro-signal', { autoAlpha: 0, duration: 0.18 }, 0.42)
-            .from('[data-hero-letter]', { yPercent: 88, opacity: 0, duration: 0.63, stagger: 0.021, clearProps: 'transform,opacity' }, 0.03)
-            .from('[data-hero-enter]', { y: 12, opacity: 0, duration: 0.45, stagger: 0.075, clearProps: 'transform,opacity' }, 0.18)
-
-          intro.fromTo('.hero-stage', { scale: 0.96, opacity: 0.55 }, { scale: 1, opacity: 1, duration: 1.05, clearProps: 'transform,opacity' }, 0)
-          intro.fromTo('.hero-orbit', { opacity: 0, rotate: -16 }, { opacity: 1, rotate: 0, duration: 1.15, stagger: 0.08 }, 0.14)
-          gsap.to('.hero-atmosphere', { y: 86, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
-          gsap.to('.hero-stage', { xPercent: 3, yPercent: 8, scale: 1.08, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.7 } })
+          // CSS owns the first-paint entrance, so a slow or failed JS chunk cannot hide it.
+          // GSAP owns only the scroll-driven transforms on separate elements.
+          gsap.to(hero.querySelector('.hero-stage'), { yPercent: 15, scale: 0.94, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.65 } })
+          gsap.to(hero.querySelector('.hero-copy'), { y: -45, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.65 } })
         } else {
           gsap.fromTo(node.querySelectorAll('.detail-intro > *'), { opacity: 0.65, y: 20 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity' })
         }
 
         gsap.utils.toArray('[data-reveal-text]', node).forEach((heading) => {
-          gsap.fromTo(heading, { clipPath: 'inset(100% -4% -8% -4%)', y: 17 }, {
+          gsap.fromTo(heading, { clipPath: 'inset(100% -4% -8% -4%)', y: 42 }, {
             clipPath: 'inset(-8% -4% -8% -4%)', y: 0,
-            duration: 0.68, ease: 'power3.out', immediateRender: false,
+            duration: 0.86, ease: 'power3.out', immediateRender: false,
             clearProps: 'clipPath,transform',
             scrollTrigger: { trigger: heading, start: 'top 91%', once: true },
           })
         })
 
         context.add('staggerIn', (items) => {
-          gsap.from(items, { y: 14, opacity: 0.58, duration: 0.56, ease: 'power2.out', stagger: 0.075, clearProps: 'transform,opacity' })
+          gsap.from(items, { y: 28, opacity: 0.58, duration: 0.72, ease: 'power2.out', stagger: 0.075, clearProps: 'transform,opacity' })
         })
         ScrollTrigger.batch(gsap.utils.toArray('[data-reveal]', node), {
           start: 'top 94%', once: true, interval: 0.08, batchMax: 5, onEnter: context.staggerIn,
         })
 
         gsap.utils.toArray('[data-motion-panel]', node).forEach((panel) => {
-          gsap.fromTo(panel, { y: 26, opacity: 0.72 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', immediateRender: false, clearProps: 'transform,opacity', scrollTrigger: { trigger: panel, start: 'top 95%', once: true } })
+          gsap.fromTo(panel, { y: 42, opacity: 0.72 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', immediateRender: false, clearProps: 'transform,opacity', scrollTrigger: { trigger: panel, start: 'top 95%', once: true } })
         })
         const gallery = node.querySelector('.project-gallery')
         if (!gallery) return
@@ -112,7 +107,7 @@ export function Experience({ children }) {
       dispose = () => media.revert()
     }
 
-    start().catch(() => {})
+    start().catch(() => { if (!cancelled) node.dataset.motionEngine = 'fallback' })
     return () => {
       cancelled = true
       dispose?.()
