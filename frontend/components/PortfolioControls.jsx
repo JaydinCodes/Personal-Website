@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import * as Tabs from '@radix-ui/react-tabs'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Asterisk } from 'lucide-react'
@@ -23,14 +24,17 @@ const featured = ['footballengineering', 'order-matching-engine', 'old-school-bu
 export function FeaturedWork() {
   const track = useRef(null)
   const reduced = useReducedMotion()
-  const [edges, setEdges] = useState({ start: true, end: false })
+  const [edges, setEdges] = useState({ start: true, end: false, index: 0 })
 
   useEffect(() => {
     const node = track.current
     function update() {
       const start = node.scrollLeft <= 2
       const end = node.scrollLeft + node.clientWidth >= node.scrollWidth - 2
-      setEdges((current) => current.start === start && current.end === end ? current : { start, end })
+      const card = node.querySelector('.feature-card')
+      const stride = (card?.offsetWidth || node.clientWidth) + (parseFloat(getComputedStyle(node).columnGap) || 0)
+      const index = end ? featured.length - 1 : Math.max(0, Math.min(featured.length - 1, Math.round(node.scrollLeft / Math.max(1, stride))))
+      setEdges((current) => current.start === start && current.end === end && current.index === index ? current : { start, end, index })
     }
     const observer = new ResizeObserver(update)
     observer.observe(node)
@@ -50,6 +54,7 @@ export function FeaturedWork() {
     <div className="featured-header">
       <div><p className="eyebrow feature-kicker">CURATED / 01—04</p><h3 id="featured-heading">Engineering in focus.</h3></div>
       <div className="featured-actions">
+        <span className="feature-position eyebrow" aria-hidden="true">{String(edges.index + 1).padStart(2, "0")} / {String(featured.length).padStart(2, "0")}</span>
         <button type="button" className="icon-button" aria-label="Previous featured project" disabled={edges.start} onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
         <button type="button" className="icon-button" aria-label="Next featured project" disabled={edges.end} onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
       </div>
@@ -57,7 +62,13 @@ export function FeaturedWork() {
     <div ref={track} className="featured-track" data-native-scroll>
       {featured.map((project, index) => <article className="feature-card" key={project.slug}>
         <Link href={'/projects/' + project.slug} aria-label={'Explore featured project: ' + project.title}>
-          <ProjectVisual project={project} />
+          <div className="feature-cover">
+            {project.preview ? <div className="feature-site-preview">
+              <Image src={project.preview.src} alt={project.preview.alt} fill sizes="(max-width: 760px) 85vw, 900px" />
+              <span className="feature-cover-tag eyebrow">ACTUAL WEBSITE</span>
+            </div> : <ProjectVisual project={project} />}
+            <span className="feature-cover-index" aria-hidden="true">0{index + 1}</span>
+          </div>
           <div className="feature-info">
             <div><p className="eyebrow feature-kicker">0{index + 1} / {project.status || project.category}</p><h4>{project.title}</h4><p>{project.description}</p></div>
             <span className="feature-arrow"><ArrowUpRight size={26} aria-hidden="true" /></span>
@@ -65,7 +76,7 @@ export function FeaturedWork() {
         </Link>
       </article>)}
     </div>
-    <p className="eyebrow feature-hint">SWIPE OR USE ARROWS <span aria-hidden="true">↔</span></p>
+    <div className="feature-navigation"><div className="feature-indicator" aria-hidden="true">{featured.map((project, index) => <span key={project.slug} data-active={index === edges.index} />)}</div><p className="eyebrow feature-hint">SWIPE OR USE ARROWS <span aria-hidden="true">↔</span></p></div>
   </section>
 }
 

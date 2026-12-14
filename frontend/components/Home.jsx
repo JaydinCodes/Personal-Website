@@ -30,25 +30,25 @@ export default function Home() {
       <SiteNav />
       <Experience>
         <main id="main-content" tabIndex={-1}>
-          <section className="hero" aria-labelledby="hero-title">
+          <section className="hero studio-hero" aria-labelledby="hero-title">
             <div className="hero-grid" aria-hidden="true" />
             <div className="hero-orbits" aria-hidden="true"><span className="hero-orbit" /><span className="hero-orbit" /><span className="hero-orbit" /></div>
             <HeroArtwork />
             <div className="shell hero-inner">
               <div className="hero-copy">
-                <p className="eyebrow hero-kicker" data-hero-enter><span className="status-beacon" /> AVAILABLE FOR FREELANCE</p>
+                <p className="eyebrow hero-kicker" data-hero-enter><span className="status-beacon" /> AVAILABLE FOR FREELANCE <span className="hero-edition">/ INDEPENDENT ENGINEERING</span></p>
                 <h1 id="hero-title" aria-label="Jaydin Morrison.">
                   <span className="hero-line" aria-hidden="true"><span data-hero-letter>J</span><span data-hero-letter>A</span><span data-hero-letter>Y</span><span data-hero-letter>D</span><span data-hero-letter>I</span><span data-hero-letter>N</span></span>{' '}
                   <span className="hero-line hero-outline" aria-hidden="true"><span data-hero-letter>M</span><span data-hero-letter>O</span><span data-hero-letter>R</span><span data-hero-letter>R</span><span data-hero-letter>I</span><span data-hero-letter>S</span><span data-hero-letter>O</span><span data-hero-letter>N</span><span className="hero-dot" data-hero-letter>.</span></span>
                 </h1>
-                <p className="hero-role eyebrow" data-hero-enter>Software engineer <span>&amp;</span> digital builder</p>
+                <p className="hero-role" data-hero-enter>Software engineer <span>&amp;</span> digital builder<span className="hero-role-period">.</span></p>
                 <p className="hero-description" data-hero-enter>I build software that moves ideas forward — from intelligent systems to digital products and automation.</p>
                 <div className="hero-actions" data-hero-enter>
                   <MagneticLink href="#projects" className="site-button primary-button">View projects <ArrowDown size={17} aria-hidden="true" /></MagneticLink>
                   <MagneticLink href="#contact" className="site-button outline-button">Let&apos;s collaborate <ArrowUpRight size={18} aria-hidden="true" /></MagneticLink>
                 </div>
               </div>
-              <div className="hero-index eyebrow" aria-hidden="true"><Crosshair size={16} /> <span>FIG. 01 / SYSTEMS IN MOTION</span></div>
+              <div className="hero-index eyebrow" aria-hidden="true"><Crosshair size={16} /> <span>FIG. 01 / INTERACTIVE ARTWORK</span></div>
               <div className="hero-bottom" data-hero-enter><SocialLinks /><span className="hero-location eyebrow">CAPE TOWN / SOUTH AFRICA</span><a href="#about" className="hero-scroll" aria-label="Scroll to About" title="Scroll to About"><ArrowDown size={19} aria-hidden="true" /></a></div>
             </div>
           </section>
@@ -71,8 +71,9 @@ export default function Home() {
           </section>
 
           <section className="work-section site-section" id="projects" aria-labelledby="projects-heading">
-            <div className="shell section-heading">
-              <SectionMark number="02">Case studies</SectionMark><h2 className="section-title" id="projects-heading" data-reveal-text>Selected <em>work.</em></h2>
+            <div className="shell section-heading work-editorial">
+              <div><SectionMark number="02">Case studies</SectionMark><h2 className="section-title" id="projects-heading" data-reveal-text>Selected <em>work.</em></h2></div>
+              <p data-reveal>Engineering ideas, prototypes and shipped digital products. Explore the work behind the interfaces.</p>
             </div>
             <FeaturedWork />
             <ProjectGallery />
