@@ -5,7 +5,7 @@ import { services } from '@/data/site'
 import HeroArtwork from './HeroArtwork'
 import SiteNav from './layout/SiteNav'
 import { Experience, MagneticLink } from './Experience'
-import { ProjectGallery, StackTabs, TechnologyStrip } from './PortfolioControls'
+import { FeaturedWork, ProjectGallery, StackTabs, TechnologyStrip } from './PortfolioControls'
 import EnquiryForm from './EnquiryForm'
 import ProjectBrief from './ProjectBrief'
 
@@ -32,6 +32,7 @@ export default function Home() {
         <main id="main-content" tabIndex={-1}>
           <section className="hero" aria-labelledby="hero-title">
             <div className="hero-grid" aria-hidden="true" />
+            <div className="hero-orbits" aria-hidden="true"><span className="hero-orbit" /><span className="hero-orbit" /><span className="hero-orbit" /></div>
             <HeroArtwork />
             <div className="shell hero-inner">
               <div className="hero-copy">
@@ -41,14 +42,14 @@ export default function Home() {
                   <span className="hero-line hero-outline" aria-hidden="true"><span data-hero-letter>M</span><span data-hero-letter>O</span><span data-hero-letter>R</span><span data-hero-letter>R</span><span data-hero-letter>I</span><span data-hero-letter>S</span><span data-hero-letter>O</span><span data-hero-letter>N</span><span className="hero-dot" data-hero-letter>.</span></span>
                 </h1>
                 <p className="hero-role eyebrow" data-hero-enter>Software engineer <span>&amp;</span> digital builder</p>
-                <p className="hero-description" data-hero-enter>I build digital products, intelligent systems and experiences that turn complex ideas into practical solutions.</p>
+                <p className="hero-description" data-hero-enter>I build software that moves ideas forward — from intelligent systems to digital products and automation.</p>
                 <div className="hero-actions" data-hero-enter>
                   <MagneticLink href="#projects" className="site-button primary-button">View projects <ArrowDown size={17} aria-hidden="true" /></MagneticLink>
                   <MagneticLink href="#contact" className="site-button outline-button">Let&apos;s collaborate <ArrowUpRight size={18} aria-hidden="true" /></MagneticLink>
                 </div>
               </div>
-              <div className="hero-index eyebrow" aria-hidden="true"><Crosshair size={16} /> <span>FIG. 01 / KNOT STUDY</span></div>
-              <div className="hero-bottom" data-hero-enter><SocialLinks /><a href="#about" className="hero-scroll" aria-label="Scroll to About" title="Scroll to About"><ArrowDown size={19} aria-hidden="true" /></a></div>
+              <div className="hero-index eyebrow" aria-hidden="true"><Crosshair size={16} /> <span>FIG. 01 / SYSTEMS IN MOTION</span></div>
+              <div className="hero-bottom" data-hero-enter><SocialLinks /><span className="hero-location eyebrow">CAPE TOWN / SOUTH AFRICA</span><a href="#about" className="hero-scroll" aria-label="Scroll to About" title="Scroll to About"><ArrowDown size={19} aria-hidden="true" /></a></div>
             </div>
           </section>
 
@@ -61,7 +62,10 @@ export default function Home() {
             </div>
             <div className="about-body">
               <p data-reveal>I build interfaces, APIs, and workflows that replace manual work. I care about how systems fail, how we test them, and how easily the next person can change them.</p>
-              <p data-reveal>I keep learning by building smaller systems, from matching orders to simulating financial risk.</p>
+              <p data-reveal>I explore computer vision, distributed systems and quantitative computing — building practical software while learning how complex systems behave.</p>
+              <div className="capability-grid" aria-label="Engineering focus areas">
+                {[ [PanelsTopLeft, "Software engineering", "Applications & APIs"], [Crosshair, "Computer vision", "Intelligent systems"], [Cable, "Systems engineering", "Infrastructure & architecture"], [Workflow, "Automation", "Workflows & integrations"] ].map(([Icon, title, description]) => <div className="capability-card" key={title} data-reveal><Icon size={21} aria-hidden="true" /><strong>{title}</strong><span>{description}</span></div>)}
+              </div>
               <a className="text-link" href="#projects">Explore the work <ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
           </section>
@@ -70,6 +74,7 @@ export default function Home() {
             <div className="shell section-heading">
               <SectionMark number="02">Case studies</SectionMark><h2 className="section-title" id="projects-heading" data-reveal-text>Selected <em>work.</em></h2>
             </div>
+            <FeaturedWork />
             <ProjectGallery />
           </section>
 
@@ -77,7 +82,7 @@ export default function Home() {
             <div className="section-heading">
               <SectionMark number="03">Freelance services</SectionMark><h2 className="section-title" id="services-heading" data-reveal-text>What I can <em>build for you.</em></h2>
             </div>
-            <div className="service-list">
+            <div className="service-list" data-motion-panel>
               {services.map((service, index) => {
                 const Icon = serviceIcons[index]
                 return <details key={service.id} className="service-item" data-reveal>
@@ -110,7 +115,7 @@ export default function Home() {
                   <a href={`mailto:${email}`} className="contact-email">{email}</a>
                 </div>
               </div>
-              <ProjectBrief />
+              <div className="contact-brief-frame" data-motion-panel><ProjectBrief /></div>
               {formSiteKey && <EnquiryForm siteKey={formSiteKey} />}
             </div>
           </section>

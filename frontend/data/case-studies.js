@@ -163,8 +163,19 @@ export const projects = [
     flow: ['Noise samples', 'Evolve formula', 'Compare output'],
     screenshot: 'https://github.com/JaydinCodes/Cipher/blob/main/Project1/turing_results.png',
   },
+  {
+    slug: 'footballengineering', repoUrl: 'https://github.com/JaydinCodesAgain/footballengineering',
+    title: 'FootballEngineering', category: 'AI & Vision', theme: 'lime', art: 'football',
+    status: 'In development', type: 'Computer vision / Sports analytics', tech: ['Python', 'Computer vision', 'Object detection', 'Tracking'],
+    description: 'An in-development computer vision system for turning football footage into live coaching insights.',
+    problem: 'Make useful match information available to grassroots coaches without relying on manual event logging.',
+    contribution: 'I am developing the detection and tracking pipeline and exploring how to convert visual observations into football events.',
+    challenge: 'Maintain reliable player and ball tracking across camera movement, occlusion and changing match conditions.',
+    architecture: 'The planned architecture combines video ingestion, player and ball detection, tracking, event inference and a live dashboard. The live workflow and accuracy targets are development goals, not validated production results.',
+    flow: ['Match footage', 'Track & infer', 'Coach dashboard'],
+  },
 ].map((project, index) => ({ ...project, number: String(index + 1).padStart(2, '0') }))
 
 export function projectRepo(project) {
-  return project.repo ? `${github}/${project.repo}` : null
+  return project.repoUrl || (project.repo ? `${github}/${project.repo}` : null)
 }

@@ -52,7 +52,7 @@ export default async function ProjectPage({ params }) {
     <Experience><main id="main-content" className="shell detail-page" tabIndex={-1}>
       <Link className="text-link detail-back" href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
       <header className="detail-intro">
-        <p className="eyebrow section-mark"><span>{project.number} /</span> {project.type}</p>
+        <p className="eyebrow section-mark"><span>{project.number} /</span> {project.type}{project.status && <span className="detail-status"> / {project.status}</span>}</p>
         <h1>{project.title}</h1>
         <p>{project.description}</p>
         <div className="detail-actions">
