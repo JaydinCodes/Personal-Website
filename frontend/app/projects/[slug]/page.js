@@ -9,6 +9,8 @@ import { ProjectTransitionLink } from '@/components/RouteTransitions'
 import { projectRepo, projects } from '@/data/case-studies'
 import { caseExperiences } from '@/data/case-experiences'
 import { CaseArchitecture, CaseDecisions, CaseEvidence, CaseScope } from '@/components/CaseExperience'
+import StructuredData from '@/components/StructuredData'
+import { caseSchema, socialMetadata } from '@/data/seo'
 
 function AnnotatedScreenshot({ capture, mobile = false }) {
   const number = mobile ? '02' : '01'
@@ -35,8 +37,7 @@ export async function generateMetadata({ params }) {
   return {
     title: project.title,
     description: project.description,
-    alternates: { canonical: url },
-    openGraph: { title: `${project.title} | Jaydin Morrison`, description: project.description, url, type: 'website' },
+    ...socialMetadata({title:`${project.title} | Jaydin Morrison`,description:project.description,path:url,image:`/share/${project.slug}`,alt:`${project.title} — case study by Jaydin Morrison`}),
   }
 }
 
@@ -51,6 +52,7 @@ export default async function ProjectPage({ params }) {
   const sections = [['The problem', project.problem], ['My contribution', project.contribution], ['Engineering challenge', project.challenge], ['Architecture', project.architecture]]
 
   return <>
+    <StructuredData value={caseSchema(project)}/>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <SiteNav />
     <Experience><main id="main-content" className={`shell detail-page creative-detail${profile ? ' bespoke-detail' : ''}`} data-project={project.slug} data-case-style={profile?.style} tabIndex={-1}>

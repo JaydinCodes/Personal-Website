@@ -539,3 +539,46 @@ test('case walkthrough animation follows viewport and honours reduced motion', a
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(pipeline.locator('.case-pipeline-stages li').first()).toHaveCSS('animation-name','none')
 })
+
+
+test('production metadata, structured data and share assets cover all public routes', async ({page,request})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const origin='https://jaydinmorrison.vercel.app'
+  for(const path of ['/', '/projects', '/projects/order-matching-engine','/projects/youtube-trending-analysis']){
+    const response=await page.goto(path,{waitUntil:'domcontentloaded'})
+    expect(response.ok()).toBe(true)
+    expect(new URL(await page.locator('link[rel="canonical"]').getAttribute('href')).href).toBe(new URL(path,origin).href)
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content',/\S/u)
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',/\S/u)
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',/^https:\/\//u)
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content','summary_large_image')
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content',/^https:\/\//u)
+    const schema=await page.locator('script[type="application/ld+json"]').allTextContents()
+    expect(schema.length).toBeGreaterThan(0)
+    for(const entry of schema)expect(JSON.parse(entry)['@context']).toBe('https://schema.org')
+    if(path.startsWith('/projects/')){
+      const image=await request.get('/share/'+path.split('/').at(-1))
+      expect(image.ok()).toBe(true)
+      expect(image.headers()['content-type']).toContain('image/png')
+      expect((await image.body()).length).toBeGreaterThan(10000)
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content',origin+'/share/'+path.split('/').at(-1))
+    }
+    const headers=response.headers()
+    expect(headers['x-content-type-options']).toBe('nosniff')
+    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin')
+    expect(headers['x-frame-options']).toBe('SAMEORIGIN')
+    expect(headers['permissions-policy']).toContain('camera=()')
+    expect(headers['x-powered-by']).toBeUndefined()
+  }
+  expect((await request.get('/share/unknown')).status()).toBe(404)
+})
+
+test('initial reduced motion avoids loading scroll choreography and can be re-enabled', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/',{waitUntil:'domcontentloaded'})
+  await expect(page.locator('[data-motion-engine="reduced"]')).toHaveCount(1)
+  await expect(page.locator('.reading-progress')).toBeHidden()
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await expect(page.locator('[data-motion-engine="ready"]')).toHaveCount(1)
+})

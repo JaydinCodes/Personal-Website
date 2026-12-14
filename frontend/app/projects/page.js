@@ -3,15 +3,19 @@ import { ArrowLeft } from 'lucide-react'
 import SiteNav from '@/components/layout/SiteNav'
 import { Experience } from '@/components/Experience'
 import { ProjectGallery } from '@/components/PortfolioControls'
+import StructuredData from '@/components/StructuredData'
+import { projects } from '@/data/case-studies'
+import { archiveDescription, archiveSchema, socialMetadata } from '@/data/seo'
 
 export const metadata = {
   title: 'All projects',
-  description: 'Explore Jaydin Morrison’s software engineering projects, websites and case studies.',
-  alternates: { canonical: '/projects' },
+  description: archiveDescription,
+  ...socialMetadata({title:'All projects | Jaydin Morrison',description:archiveDescription,path:'/projects'}),
 }
 
 export default function ProjectsPage() {
   return <>
+    <StructuredData value={archiveSchema(projects)}/>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <SiteNav/>
     <Experience>

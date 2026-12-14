@@ -20,6 +20,8 @@ export function Experience({ children }) {
     const node = root.current
     let dispose
     let cancelled = false
+    let started = false
+    const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
 
     async function start() {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([
@@ -216,9 +218,19 @@ export function Experience({ children }) {
       node.dataset.motionEngine = 'ready'
     }
 
-    start().catch(() => { if (!cancelled) { dispose?.(); node.dataset.motionEngine = 'fallback' } })
+    // Avoid downloading GSAP at all when reduced motion is already requested.
+    // Once enabled, GSAP's own media context handles subsequent preference changes.
+    function activate() {
+      if (!preference.matches || started || cancelled) return
+      started = true
+      start().catch(() => { if (!cancelled) { dispose?.(); node.dataset.motionEngine = 'fallback' } })
+    }
+    if (!preference.matches) node.dataset.motionEngine = 'reduced'
+    preference.addEventListener('change', activate)
+    activate()
     return () => {
       cancelled = true
+      preference.removeEventListener('change', activate)
       dispose?.()
     }
   }, [])
