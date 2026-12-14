@@ -1,6 +1,8 @@
 import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './atelier.css'
+import './studio.css'
+import { RouteTransitions } from '@/components/RouteTransitions'
 import { siteUrl } from '@/data/case-studies'
 
 export const metadata = {
@@ -15,7 +17,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><RouteTransitions>{children}</RouteTransitions></body>
     </html>
   )
 }

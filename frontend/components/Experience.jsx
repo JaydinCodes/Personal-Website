@@ -20,33 +20,16 @@ export function Experience({ children }) {
       node.dataset.motionEngine = 'ready'
       const media = gsap.matchMedia()
 
-      // The root owns every animation and disposes it when a route unmounts.
-      media.add('(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-        let destroyed = false
-        let disposeScroll
-        import('lenis').then(({ default: Lenis }) => {
-          if (destroyed || cancelled) return
-          const lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.105, anchors: false,
-            prevent: (element) => element instanceof Element && Boolean(element.closest('[data-native-scroll], .project-gallery, input, textarea, select')),
-          })
-          const tick = (seconds) => lenis.raf(seconds * 1000)
-          lenis.on('scroll', ScrollTrigger.update)
-          gsap.ticker.add(tick)
-          disposeScroll = () => { gsap.ticker.remove(tick); lenis.destroy() }
-        }).catch(() => { /* native scrolling remains available */ })
-        return () => { destroyed = true; disposeScroll?.() }
-      }, node)
-
+      // Native scrolling: animations observe scroll; no wheel interception or scroll proxy.
       media.add('(prefers-reduced-motion: no-preference)', (context) => {
         const progress = node.querySelector('.reading-progress')
         gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2, invalidateOnRefresh: true } })
         const hero = node.querySelector('.hero')
-        if (hero) {
+        if (hero && window.innerWidth > 760) {
           // CSS owns the first-paint entrance, so a slow or failed JS chunk cannot hide it.
           // GSAP owns only the scroll-driven transforms on separate elements.
-          gsap.to(hero.querySelector('.hero-stage'), { yPercent: 15, scale: 0.94, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.65 } })
-          gsap.to(hero.querySelector('.hero-copy'), { y: -45, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.65 } })
-        } else {
+          gsap.to(hero.querySelector('.hero-stage'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+        } else if (!hero) {
           gsap.fromTo(node.querySelectorAll('.detail-intro > *'), { opacity: 0.65, y: 20 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity' })
         }
 
@@ -68,6 +51,9 @@ export function Experience({ children }) {
 
         gsap.utils.toArray('[data-motion-panel]', node).forEach((panel) => {
           gsap.fromTo(panel, { y: 42, opacity: 0.72 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', immediateRender: false, clearProps: 'transform,opacity', scrollTrigger: { trigger: panel, start: 'top 95%', once: true } })
+        })
+        gsap.utils.toArray('[data-story-line]', node).forEach((line) => {
+          gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: line.closest('section'), start: 'top 80%', end: 'bottom 45%', scrub: true } })
         })
         const gallery = node.querySelector('.project-gallery')
         if (!gallery) return

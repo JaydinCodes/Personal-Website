@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Code2 } from 'lucide-react'
 import ProjectVisual from '@/components/ProjectVisual'
 import SiteNav from '@/components/layout/SiteNav'
 import { Experience } from '@/components/Experience'
+import { ProjectTransitionLink } from '@/components/RouteTransitions'
 import { projectRepo, projects } from '@/data/case-studies'
 
 function AnnotatedScreenshot({ capture, mobile = false }) {
@@ -82,7 +83,7 @@ export default async function ProjectPage({ params }) {
       </figure>}
       <div className="detail-next">
         <Link href="/#project-brief" className="text-link">Discuss a project <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        <Link href={`/projects/${next.slug}`} className="next-case"><span className="eyebrow">Next case study / {next.number}</span><strong>{next.title}</strong><ArrowRight size={23} aria-hidden="true" /></Link>
+        <ProjectTransitionLink href={`/projects/${next.slug}`} className="next-case"><span className="eyebrow">Next case study / {next.number}</span><strong>{next.title}</strong><ArrowRight size={29} aria-hidden="true" /></ProjectTransitionLink>
       </div>
     </main></Experience>
   </>

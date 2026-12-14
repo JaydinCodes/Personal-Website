@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Asterisk } from 'lucide-react'
 import { projectRepo, projects } from '@/data/case-studies'
 import { marquee, stack } from '@/data/site'
 import ProjectVisual from './ProjectVisual'
+import { ProjectTransitionLink } from './RouteTransitions'
 
 const categories = ['All', 'Websites', ...new Set(projects.filter((project) => project.category !== 'Websites').map((project) => project.category))]
 
@@ -61,7 +62,7 @@ export function FeaturedWork() {
     </div>
     <div ref={track} className="featured-track" data-native-scroll>
       {featured.map((project, index) => <article className="feature-card" key={project.slug}>
-        <Link href={'/projects/' + project.slug} aria-label={'Explore featured project: ' + project.title}>
+        <ProjectTransitionLink href={'/projects/' + project.slug} aria-label={'Explore featured project: ' + project.title}>
           <div className="feature-cover">
             {project.preview ? <div className="feature-site-preview">
               <Image src={project.preview.src} alt={project.preview.alt} fill sizes="(max-width: 760px) 85vw, 900px" />
@@ -70,10 +71,10 @@ export function FeaturedWork() {
             <span className="feature-cover-index" aria-hidden="true">0{index + 1}</span>
           </div>
           <div className="feature-info">
-            <div><p className="eyebrow feature-kicker">0{index + 1} / {project.status || project.category}</p><h4>{project.title}</h4><p>{project.description}</p></div>
+            <div><p className="eyebrow feature-kicker">0{index + 1} / {project.status || project.category}</p><h4>{project.title}</h4><p>{project.description}</p><div className="feature-process">{project.flow.map((item,index) => <span key={item}>{index > 0 && <b aria-hidden="true">↗</b>}{item}</span>)}</div></div>
             <span className="feature-arrow"><ArrowUpRight size={26} aria-hidden="true" /></span>
           </div>
-        </Link>
+        </ProjectTransitionLink>
       </article>)}
     </div>
     <div className="feature-navigation"><div className="feature-indicator" aria-hidden="true">{featured.map((project, index) => <span key={project.slug} data-active={index === edges.index} />)}</div><p className="eyebrow feature-hint">SWIPE OR USE ARROWS <span aria-hidden="true">↔</span></p></div>
@@ -97,7 +98,7 @@ export function ProjectGallery() {
     </div>
     <div className="shell project-gallery" data-native-scroll data-featured={category === 'All'}>
       {items.map((project) => <motion.article key={project.slug} className="project-item" layout={ready && !reduced ? "position" : false} initial={ready && !reduced && category !== "All" ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
-        <Link href={`/projects/${project.slug}`} className="project-link" aria-label={`Read ${project.title.startsWith('The ') ? '' : 'the '}${project.title} case study`}>
+        <ProjectTransitionLink href={`/projects/${project.slug}`} className="project-link" aria-label={`Read ${project.title.startsWith('The ') ? '' : 'the '}${project.title} case study`}>
           <ProjectVisual project={project} />
           <div className="project-info">
             <p className="eyebrow">{project.type}</p>
@@ -105,7 +106,7 @@ export function ProjectGallery() {
             <p>{project.description}</p>
             <span className="project-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span>
           </div>
-        </Link>
+        </ProjectTransitionLink>
         <a className="project-external" href={project.demo || projectRepo(project)} target="_blank" rel="noreferrer" aria-label={`${project.demo ? 'Open live site' : 'View source'}: ${project.title}`}>
           {project.demo ? 'Live site' : 'Source code'} <ArrowUpRight size={15} aria-hidden="true" />
         </a>

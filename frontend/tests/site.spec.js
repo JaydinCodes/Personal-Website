@@ -179,7 +179,13 @@ test('mobile menu, reduced motion, fallback art and overflow', async ({ browser 
     await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
     for (const width of [320, 390, 768]) {
       await page.setViewportSize({ width, height: 844 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      const layout = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        sceneWidth: document.querySelector('.architecture-scene').getBoundingClientRect().width,
+        stageWidth: document.querySelector('.architecture-stage').getBoundingClientRect().width,
+      }))
+      expect(layout.scrollWidth, `Viewport ${width}: architecture scene ${layout.sceneWidth}px / stage ${layout.stageWidth}px`).toBe(width)
+      expect(layout.sceneWidth).toBeLessThanOrEqual(layout.stageWidth + 0.5)
       const heading = page.locator('.hero-outline > span').last()
       const lastLetter = await heading.boundingBox()
       expect(lastLetter.x + lastLetter.width).toBeLessThanOrEqual(width)
@@ -347,4 +353,59 @@ test('first-paint hero animation does not require client scripts', async ({ brow
     await expect(page.getByRole('link', { name: 'View projects' })).toBeVisible()
     await page.screenshot({ path: testInfo.outputPath('kinetic-desktop.png'), animations: 'disabled' })
   } finally { await page.close() }
+})
+
+
+test('native scrolling is not intercepted outside the gallery', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }))
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('[data-motion-engine="ready"]')).toHaveCount(1)
+  await expect(page.locator('html')).not.toHaveClass(/lenis/u)
+  await page.evaluate(() => window.addEventListener('wheel', (event) => {
+    document.documentElement.dataset.nativeWheel = String(event.defaultPrevented)
+  }, { once: true }))
+  await page.mouse.move(250,350)
+  const initial = await page.evaluate(() => window.scrollY)
+  await page.mouse.wheel(0,220)
+  await expect(page.locator('html')).toHaveAttribute('data-native-wheel','false')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(initial)
+})
+
+test('architecture study responds to layer and rotation controls without WebGL', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width:390, height:844 })
+  await page.emulateMedia({ reducedMotion:'reduce' })
+  await page.goto('/', { waitUntil:'domcontentloaded' })
+  const study = page.getByRole('region', { name:'From signal to system.' })
+  await study.getByRole('button', { name:'Deliver', exact:true }).click()
+  await expect(study.locator('.architecture-scene')).toHaveAttribute('data-active-layer','2')
+  await expect(study.getByRole('button', { name:'Deliver', exact:true })).toHaveAttribute('aria-pressed','true')
+  await expect(study.locator('.architecture-layer[data-selected="true"]')).toHaveCount(1)
+  const rotation = study.getByRole('slider', { name:'Rotate view' })
+  const previous = await study.locator('.architecture-model').evaluate((element) => getComputedStyle(element).transform)
+  await rotation.focus()
+  await rotation.press('End')
+  await expect(rotation).toHaveValue('40')
+  await expect.poll(() => study.locator('.architecture-model').evaluate((element) => getComputedStyle(element).transform)).not.toBe(previous)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await page.setViewportSize({ width:320, height:844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const scene = await study.locator('.architecture-scene').boundingBox()
+  expect(scene.x + scene.width).toBeLessThanOrEqual(320)
+  await study.getByRole('button', { name:'Ingest', exact:true }).click()
+  await expect(study.locator('.architecture-scene')).toHaveAttribute('data-active-layer','0')
+  await expect(rotation).toBeVisible()
+  await study.screenshot({ path:testInfo.outputPath('architecture-study-320.png'), animations:'disabled' })
+})
+
+test('case study navigation remains functional with motion enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:'no-preference' })
+  await page.goto('/projects/order-matching-engine', { waitUntil:'domcontentloaded' })
+  await page.getByRole('link', { name:/next case study/i }).click()
+  await expect(page).toHaveURL(/\/projects\/the-kit-locker$/u)
+  await expect(page.getByRole('heading', { level:1 })).toHaveText('The Kit Locker')
+  await page.getByRole('link', { name:/next case study/i }).click()
+  await expect(page).toHaveURL(/\/projects\/portfolio-simulation$/u)
+  await expect(page.getByRole('heading', { level:1 })).toHaveText('Portfolio Simulation Engine')
 })
