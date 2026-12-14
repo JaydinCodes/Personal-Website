@@ -1,85 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import * as Tabs from '@radix-ui/react-tabs'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Asterisk } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Asterisk } from 'lucide-react'
 import { projectRepo, projects } from '@/data/case-studies'
-import { marquee, stack } from '@/data/site'
+import { stack } from '@/data/site'
 import ProjectVisual from './ProjectVisual'
 import { ProjectTransitionLink } from './RouteTransitions'
 
 const categories = ['All', 'Websites', ...new Set(projects.filter((project) => project.category !== 'Websites').map((project) => project.category))]
-
-export function TechnologyStrip() {
-  return <section className="tech-band" aria-label="Technologies I use">
-    <div className="toolkit-label eyebrow"><Asterisk size={19} aria-hidden="true" /> TOOLKIT</div>
-    <ul className="toolkit-list">{marquee.map((tech) => <li key={tech}>{tech}</li>)}</ul>
-  </section>
-}
-
-const featured = ['footballengineering', 'order-matching-engine', 'old-school-business-development', 'video-platform'].map((slug) => projects.find((project) => project.slug === slug)).filter(Boolean)
-
-export function FeaturedWork() {
-  const track = useRef(null)
-  const reduced = useReducedMotion()
-  const [edges, setEdges] = useState({ start: true, end: false, index: 0 })
-
-  useEffect(() => {
-    const node = track.current
-    function update() {
-      const start = node.scrollLeft <= 2
-      const end = node.scrollLeft + node.clientWidth >= node.scrollWidth - 2
-      const card = node.querySelector('.feature-card')
-      const stride = (card?.offsetWidth || node.clientWidth) + (parseFloat(getComputedStyle(node).columnGap) || 0)
-      const index = end ? featured.length - 1 : Math.max(0, Math.min(featured.length - 1, Math.round(node.scrollLeft / Math.max(1, stride))))
-      setEdges((current) => current.start === start && current.end === end && current.index === index ? current : { start, end, index })
-    }
-    const observer = new ResizeObserver(update)
-    observer.observe(node)
-    node.addEventListener('scroll', update, { passive: true })
-    update()
-    return () => { observer.disconnect(); node.removeEventListener('scroll', update) }
-  }, [])
-
-  function move(direction) {
-    const node = track.current
-    const card = node.querySelector('.feature-card')
-    const gap = parseFloat(getComputedStyle(node).columnGap) || 0
-    node.scrollBy({ left: direction * ((card?.offsetWidth || node.clientWidth) + gap), behavior: reduced ? 'instant' : 'smooth' })
-  }
-
-  return <section className="shell featured-work" aria-labelledby="featured-heading" data-motion-panel>
-    <div className="featured-header">
-      <div><p className="eyebrow feature-kicker">CURATED / 01—04</p><h3 id="featured-heading">Engineering in focus.</h3></div>
-      <div className="featured-actions">
-        <span className="feature-position eyebrow" aria-hidden="true">{String(edges.index + 1).padStart(2, "0")} / {String(featured.length).padStart(2, "0")}</span>
-        <button type="button" className="icon-button" aria-label="Previous featured project" disabled={edges.start} onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-        <button type="button" className="icon-button" aria-label="Next featured project" disabled={edges.end} onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
-      </div>
-    </div>
-    <div ref={track} className="featured-track" data-native-scroll>
-      {featured.map((project, index) => <article className="feature-card" data-project={project.slug} key={project.slug}>
-        <ProjectTransitionLink href={'/projects/' + project.slug} aria-label={'Explore featured project: ' + project.title}>
-          <div className="feature-cover">
-            {project.preview ? <div className="feature-site-preview">
-              <Image src={project.preview.src} alt={project.preview.alt} fill sizes="(max-width: 760px) 85vw, 900px" />
-              <span className="feature-cover-tag eyebrow">ACTUAL WEBSITE</span>
-            </div> : <ProjectVisual project={project} />}
-            <span className="feature-cover-index" aria-hidden="true">0{index + 1}</span>
-          </div>
-          <div className="feature-info">
-            <div><p className="eyebrow feature-kicker">0{index + 1} / {project.status || project.category}</p><h4>{project.title}</h4><p>{project.description}</p><div className="feature-process">{project.flow.map((item,index) => <span key={item}>{index > 0 && <b aria-hidden="true">↗</b>}{item}</span>)}</div></div>
-            <span className="feature-arrow"><ArrowUpRight size={26} aria-hidden="true" /></span>
-          </div>
-        </ProjectTransitionLink>
-      </article>)}
-    </div>
-    <div className="feature-navigation"><div className="feature-indicator" aria-hidden="true">{featured.map((project, index) => <span key={project.slug} data-active={index === edges.index} />)}</div><p className="eyebrow feature-hint">SWIPE OR USE ARROWS <span aria-hidden="true">↔</span></p></div>
-  </section>
-}
 
 export function ProjectGallery() {
   const reduced = useReducedMotion()

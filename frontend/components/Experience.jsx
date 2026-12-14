@@ -55,6 +55,9 @@ export function Experience({ children }) {
         gsap.utils.toArray('[data-story-line]', node).forEach((line) => {
           gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: line.closest('section'), start: 'top 80%', end: 'bottom 45%', scrub: true } })
         })
+        gsap.utils.toArray('[data-showcase-art]', node).forEach((art) => {
+          gsap.fromTo(art, { y: 15 }, { y: -15, ease: 'none', scrollTrigger: { trigger: art.closest('article'), start: 'top bottom', end: 'bottom top', scrub: true } })
+        })
         const gallery = node.querySelector('.project-gallery')
         if (!gallery) return
         let galleryHeight = gallery.offsetHeight
