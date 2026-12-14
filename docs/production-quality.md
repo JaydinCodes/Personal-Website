@@ -25,3 +25,13 @@ The frontend sends basic anti-framing, MIME sniffing, referrer and browser-permi
 ## Dependency follow-up
 
 Older 3D and custom-scroll packages remain in the workspace lockfile. Current hero artwork does not use them. Remove them in a separately verified npm lockfile regeneration rather than editing the lockfile by hand. No assertion is made about bundle savings until reports are measured.
+
+
+## Final visual audit — 14 December 2026
+
+Baseline: PR #15, head b531b72e4ed3cb043e17f145ebd01b828b8172a7; quality run 49281771867 and regression run 49281771874. Production alias verified on merged commit 905813be9427207feda538bb706a8e6f6740974f.
+
+- 21 regression tests passed, 22 browser checks completed, no axe violations reported; each of the 14 axe route/viewport scans still had an incomplete colour-contrast finding requiring manual review.
+- Actual local production-build screenshots downloaded and reviewed: approved hero and showcase composition render correctly; the FootballEngineering case-study title breaks inside the compound name on desktop and mobile. Fix with a meaningful break opportunity and protected words; verify across 320, 390, 768 and 1440px.
+- Lighthouse scores: home desktop 100/100/100/100; home mobile 92/100/100/100; archive mobile 96/100/100/100; matching engine mobile 99/100/100/100 (performance/accessibility/best practices/SEO). Home and archive mobile TBT 304ms and 235ms. These are lab scores, not field CWV. Archive now uses lightweight scroll progress rather than loading full GSAP; remeasure before claiming an improvement.
+- The independent Public application captures workflow checks only the three supplied public deployments and captures a screenshot only if its origin, HTTP response and expected interface markers match. The report may contain unverified entries. Successful capture verifies the displayed interface, not complete app functionality; review the data/engine status and screenshots before replacing the illustrative artwork. Never commit a login screen, error page or mock capture as an actual application screenshot.

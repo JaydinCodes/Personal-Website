@@ -13,7 +13,7 @@ const showcaseMotion = {
 }
 const fullMask = 'inset(0 0 0 0 round 8px)'
 
-export function Experience({ children }) {
+export function Experience({ children, lightweight = false }) {
   const root = useRef(null)
 
   useEffect(() => {
@@ -22,6 +22,37 @@ export function Experience({ children }) {
     let cancelled = false
     let started = false
     const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
+
+    // The archive has no scroll-choreographed sections; it needs only a progress
+    // indicator. Its own diagram visibility and filter animations are independent.
+    if (lightweight) {
+      const progress = node.querySelector('.reading-progress')
+      let frame = 0
+      const paint = () => {
+        frame = 0
+        const limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+        const value = preference.matches ? Math.min(1, Math.max(0, window.scrollY / limit)) : 0
+        if (progress) progress.style.transform = 'scaleX(' + value + ')'
+      }
+      const queue = () => { if (!frame) frame = requestAnimationFrame(paint) }
+      const changePreference = () => {
+        node.dataset.motionEngine = preference.matches ? 'native' : 'reduced'
+        queue()
+      }
+      const observer = new ResizeObserver(queue)
+      observer.observe(node)
+      window.addEventListener('scroll', queue, {passive:true})
+      window.addEventListener('resize', queue, {passive:true})
+      preference.addEventListener('change',changePreference)
+      changePreference()
+      return () => {
+        observer.disconnect()
+        cancelAnimationFrame(frame)
+        window.removeEventListener('scroll',queue)
+        window.removeEventListener('resize',queue)
+        preference.removeEventListener('change',changePreference)
+      }
+    }
 
     async function start() {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([
@@ -233,7 +264,7 @@ export function Experience({ children }) {
       preference.removeEventListener('change', activate)
       dispose?.()
     }
-  }, [])
+  }, [lightweight])
 
   return <div ref={root}><div className="reading-progress" aria-hidden="true" /><div className="intro-signal" aria-hidden="true" /><div className="portfolio-cursor" aria-hidden="true"><span /></div>{children}</div>
 }

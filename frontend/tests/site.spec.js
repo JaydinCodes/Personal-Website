@@ -601,3 +601,40 @@ test('archive title and source links match visible labels and retain card naviga
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
   await expect(page).toHaveURL(/\/projects\/order-matching-engine$/u)
 })
+
+
+test('FootballEngineering uses meaningful word breaks at desktop and narrow widths',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/projects/footballengineering',{waitUntil:'domcontentloaded'})
+  const heading=page.getByRole('heading',{level:1})
+  await expect(heading).toHaveText('FootballEngineering')
+  await page.evaluate(()=>document.fonts.ready)
+  for(const width of [320,390,768,1440]){
+    await page.setViewportSize({width,height:900})
+    const words=await heading.locator('.case-title-word').evaluateAll(nodes=>nodes.map(node=>{
+      const range=document.createRange()
+      range.selectNodeContents(node)
+      return {rects:range.getClientRects().length,right:range.getBoundingClientRect().right}
+    }))
+    expect(words.length).toBe(2)
+    for(const word of words){
+      expect(word.rects,'word must not split at '+width).toBe(1)
+      expect(word.right).toBeLessThanOrEqual(width)
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
+  }
+})
+
+test('archive uses lightweight scroll progress without GSAP choreography',async ({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/projects',{waitUntil:'domcontentloaded'})
+  await expect(page.locator('[data-motion-engine="native"]')).toHaveCount(1)
+  await page.evaluate(()=>window.scrollTo(0,400))
+  await expect.poll(()=>page.locator('.reading-progress').evaluate(node=>node.style.transform)).not.toBe('scaleX(0)')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.locator('[data-motion-engine="reduced"]')).toHaveCount(1)
+  await expect(page.locator('.reading-progress')).toBeHidden()
+  await page.getByRole('button',{name:'Fintech',exact:true}).click()
+  await expect(page.locator('.project-item')).toHaveCount(2)
+})
