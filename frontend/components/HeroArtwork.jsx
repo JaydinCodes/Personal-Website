@@ -118,8 +118,8 @@ export default function HeroArtwork() {
         </div>
         <div className="scene-scan" />
         <div className="scene-corner scene-corner-tl" /><div className="scene-corner scene-corner-br" />
-        <div className="scene-label eyebrow"><span /> FORM / 001<br />SYSTEMS IN MOTION</div>
-        <div className="scene-readout eyebrow">INTERACTIVE STUDY<br /><span>01 / GEOMETRY</span></div>
+        <div className="scene-label eyebrow"><span /> STRUCTURE NO. 01</div>
+        <div className="scene-readout eyebrow">AN EXPLORATION OF<br /><span>SOFTWARE ARCHITECTURE</span></div>
       </div>
     </div>
     {prefersMotion === true && <button type="button" className="hero-motion-control eyebrow" aria-label="Ambient motion" aria-pressed={enabled} onClick={() => setEnabled((value) => !value)}><span className="motion-control-dot" /> Motion {enabled ? 'on' : 'off'}</button>}

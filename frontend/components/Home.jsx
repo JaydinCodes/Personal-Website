@@ -3,6 +3,7 @@ import { email, github, linkedin } from '@/data/case-studies'
 import { enquiryConfig } from '@/data/enquiry.server'
 import { services } from '@/data/site'
 import HeroArtwork from './HeroArtwork'
+import ArchitectureStudio from './ArchitectureStudio'
 import SiteNav from './layout/SiteNav'
 import { Experience, MagneticLink } from './Experience'
 import { FeaturedWork, ProjectGallery, StackTabs, TechnologyStrip } from './PortfolioControls'
@@ -36,19 +37,19 @@ export default function Home() {
             <HeroArtwork />
             <div className="shell hero-inner">
               <div className="hero-copy">
-                <p className="eyebrow hero-kicker" data-hero-enter><span className="status-beacon" /> AVAILABLE FOR FREELANCE <span className="hero-edition">/ INDEPENDENT ENGINEERING</span></p>
+                <p className="eyebrow hero-kicker" data-hero-enter><span className="status-beacon" /> AVAILABLE FOR FREELANCE <span className="hero-edition">/ PORTFOLIO</span></p>
                 <h1 id="hero-title" aria-label="Jaydin Morrison.">
                   <span className="hero-line" aria-hidden="true"><span data-hero-letter>J</span><span data-hero-letter>A</span><span data-hero-letter>Y</span><span data-hero-letter>D</span><span data-hero-letter>I</span><span data-hero-letter>N</span></span>{' '}
                   <span className="hero-line hero-outline" aria-hidden="true"><span data-hero-letter>M</span><span data-hero-letter>O</span><span data-hero-letter>R</span><span data-hero-letter>R</span><span data-hero-letter>I</span><span data-hero-letter>S</span><span data-hero-letter>O</span><span data-hero-letter>N</span><span className="hero-dot" data-hero-letter>.</span></span>
                 </h1>
                 <p className="hero-role" data-hero-enter>Software engineer <span>&amp;</span> digital builder<span className="hero-role-period">.</span></p>
-                <p className="hero-description" data-hero-enter>I build software that moves ideas forward — from intelligent systems to digital products and automation.</p>
+                <p className="hero-description" data-hero-enter>Building intelligent systems, digital products and software that makes complex problems simpler.</p>
                 <div className="hero-actions" data-hero-enter>
                   <MagneticLink href="#projects" className="site-button primary-button">View projects <ArrowDown size={17} aria-hidden="true" /></MagneticLink>
                   <MagneticLink href="#contact" className="site-button outline-button">Let&apos;s collaborate <ArrowUpRight size={18} aria-hidden="true" /></MagneticLink>
                 </div>
               </div>
-              <div className="hero-index eyebrow" aria-hidden="true"><Crosshair size={16} /> <span>FIG. 01 / INTERACTIVE ARTWORK</span></div>
+              <div className="hero-index eyebrow" aria-hidden="true"><Crosshair size={16} /> <span>01 / SYSTEMS AS SCULPTURE</span></div>
               <div className="hero-bottom" data-hero-enter><SocialLinks /><span className="hero-location eyebrow">CAPE TOWN / SOUTH AFRICA</span><a href="#about" className="hero-scroll" aria-label="Scroll to About" title="Scroll to About"><ArrowDown size={19} aria-hidden="true" /></a></div>
             </div>
           </section>
@@ -58,7 +59,7 @@ export default function Home() {
           <section className="shell site-section about-grid" id="about" aria-labelledby="about-heading">
             <div className="about-head">
               <SectionMark number="01">About</SectionMark>
-              <h2 className="section-title" id="about-heading" data-reveal-text>I turn complex ideas into <em>working software.</em></h2>
+              <h2 className="section-title" id="about-heading" data-reveal-text>Complex problems.<br /><em>Clear solutions.</em></h2>
             </div>
             <div className="about-body">
               <p data-reveal>I build interfaces, APIs, and workflows that replace manual work. I care about how systems fail, how we test them, and how easily the next person can change them.</p>
@@ -69,6 +70,8 @@ export default function Home() {
               <a className="text-link" href="#projects">Explore the work <ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
           </section>
+
+          <ArchitectureStudio />
 
           <section className="work-section site-section" id="projects" aria-labelledby="projects-heading">
             <div className="shell section-heading work-editorial">
