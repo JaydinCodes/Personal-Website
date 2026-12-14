@@ -475,3 +475,67 @@ test('shared-title project transitions complete and ordinary navigation remains 
   if(supported)await expect(page.locator('html')).toHaveAttribute('data-transition-calls','1')
   await expect(page.locator('html')).not.toHaveAttribute('data-route-motion',/outgoing|incoming/u)
 })
+
+
+test('five bespoke case studies preserve links and expose evidence and keyboard-operated system walkthroughs', async ({page},testInfo)=>{
+  test.setTimeout(90000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const cases=[
+    ['order-matching-engine','market','https://order-matching-engine-1bhw.vercel.app/','Launch app'],
+    ['portfolio-simulation','risk','https://portfolio-simulation-j6r3.vercel.app/','Launch app'],
+    ['footballengineering','vision','https://github.com/JaydinCodesAgain/footballengineering','View source'],
+    ['youtube-trending-analysis','analytics','https://youtubetrending-ten.vercel.app/','Launch app'],
+    ['project-odysseus','education','https://projectodysseus.live/','Open live site'],
+  ]
+  for(const [slug,style,url,link] of cases){
+    await page.setViewportSize({width:1440,height:900})
+    await page.goto('/projects/'+slug,{waitUntil:'domcontentloaded'})
+    await expect(page.locator('main')).toHaveAttribute('data-case-style',style)
+    await expect(page.getByRole('heading',{level:1})).toHaveCount(1)
+    await expect(page.getByRole('link',{name:link,exact:true})).toHaveAttribute('href',url)
+    await expect(page.locator('.case-opening .project-visual')).toHaveCount(1)
+    await expect(page.locator('.case-visual-caption')).toContainText('not an application screenshot')
+    await expect(page.locator('.case-pipeline-stages li')).toHaveCount(4)
+    const stage=page.locator('.case-pipeline-stages button').nth(2)
+    await stage.focus()
+    await stage.press('Enter')
+    await expect(stage).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('.case-pipeline')).toHaveAttribute('data-active-stage','2')
+    await expect(page.locator('.case-pipeline-focus')).toContainText(await stage.locator('strong').textContent())
+    await expect(page.locator('.case-evidence')).toBeVisible()
+    await expect(page.locator('.case-scope')).toBeVisible()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(1440)
+    for(const width of [320,390,768]){
+      await page.setViewportSize({width,height:844})
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth),'case '+slug+' at '+width).toBe(width)
+      const box=await page.locator('.case-opening').boundingBox()
+      expect(box.x+box.width).toBeLessThanOrEqual(width+.5)
+    }
+    await page.setViewportSize({width:1440,height:900})
+    await page.evaluate(()=>window.scrollTo(0,0))
+    await page.screenshot({path:testInfo.outputPath('case-'+style+'.png'),animations:'disabled'})
+  }
+  await page.goto('/projects/youtube-trending-analysis',{waitUntil:'domcontentloaded'})
+  await expect(page.locator('.case-data-chart li')).toHaveCount(7)
+  await expect(page.locator('.case-data-summary')).toContainText('1,398')
+  await expect(page.locator('.case-data-chart')).toContainText('14 Nov')
+  await expect(page.locator('.case-data-chart')).toContainText('20 Nov')
+  await page.goto('/projects/footballengineering',{waitUntil:'domcontentloaded'})
+  await expect(page.locator('.case-football-output img')).toBeVisible()
+  await expect(page.locator('.case-scope')).toContainText('not a live dashboard')
+  await page.goto('/projects/the-kit-locker',{waitUntil:'domcontentloaded'})
+  await expect(page.locator('.case-opening')).toHaveCount(0)
+  await expect(page.getByRole('region',{name:'Interface walkthrough'})).toBeVisible()
+})
+
+test('case walkthrough animation follows viewport and honours reduced motion', async ({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/projects/order-matching-engine',{waitUntil:'domcontentloaded'})
+  const pipeline=page.locator('.case-pipeline')
+  await pipeline.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}))
+  await expect(pipeline).toHaveAttribute('data-flow-visible','true')
+  await expect(pipeline.locator('.case-pipeline-stages li').first()).toHaveCSS('animation-name','case-stage-in')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(pipeline.locator('.case-pipeline-stages li').first()).toHaveCSS('animation-name','none')
+})
