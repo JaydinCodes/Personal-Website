@@ -179,7 +179,13 @@ test('mobile menu, reduced motion, fallback art and overflow', async ({ browser 
     await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
     for (const width of [320, 390, 768]) {
       await page.setViewportSize({ width, height: 844 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      const layout = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        sceneWidth: document.querySelector('.architecture-scene').getBoundingClientRect().width,
+        stageWidth: document.querySelector('.architecture-stage').getBoundingClientRect().width,
+      }))
+      expect(layout.scrollWidth, `Viewport ${width}: architecture scene ${layout.sceneWidth}px / stage ${layout.stageWidth}px`).toBe(width)
+      expect(layout.sceneWidth).toBeLessThanOrEqual(layout.stageWidth + 0.5)
       const heading = page.locator('.hero-outline > span').last()
       const lastLetter = await heading.boundingBox()
       expect(lastLetter.x + lastLetter.width).toBeLessThanOrEqual(width)
@@ -383,7 +389,14 @@ test('architecture study responds to layer and rotation controls without WebGL',
   await expect(rotation).toHaveValue('40')
   await expect.poll(() => study.locator('.architecture-model').evaluate((element) => getComputedStyle(element).transform)).not.toBe(previous)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
-  await study.screenshot({ path:testInfo.outputPath('architecture-study.png'), animations:'disabled' })
+  await page.setViewportSize({ width:320, height:844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const scene = await study.locator('.architecture-scene').boundingBox()
+  expect(scene.x + scene.width).toBeLessThanOrEqual(320)
+  await study.getByRole('button', { name:'Ingest', exact:true }).click()
+  await expect(study.locator('.architecture-scene')).toHaveAttribute('data-active-layer','0')
+  await expect(rotation).toBeVisible()
+  await study.screenshot({ path:testInfo.outputPath('architecture-study-320.png'), animations:'disabled' })
 })
 
 test('case study navigation remains functional with motion enabled', async ({ page }) => {
