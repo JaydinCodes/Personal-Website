@@ -112,7 +112,7 @@ main:focus { outline: none; }
 .text-link { display: inline-flex; align-items: center; gap: 7px; width: fit-content; min-height: 43px; border-bottom: 1px solid var(--line); color: var(--lime); font-size: 14px; transition: color .2s, border-color .2s; }
 .text-link:hover { color: var(--ink); border-color: var(--lime); }
 .text-link svg, .social-links svg, .project-arrow svg { flex: none; transition: transform .22s; }
-.text-link:hover svg, .social-links a:hover svg, .project-link:hover .project-arrow svg { transform: translate(2px, -2px); }
+.text-link:hover svg, .social-links a:hover svg, .project-card-body:hover .project-arrow svg { transform: translate(2px, -2px); }
 
 .work-section { border-block: 1px solid var(--line); background: #101016; }
 .work-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
@@ -131,7 +131,14 @@ main:focus { outline: none; }
 @media (max-width: 620px) {
   .project-gallery { grid-template-columns: minmax(0, 1fr); }
 }
-.project-link { flex: 1; display: flex; flex-direction: column; }
+.project-card-body { position: relative; flex: 1; display: flex; flex-direction: column; }
+.project-card-body .project-info { position: static; }
+.project-card-body .project-info .eyebrow { position: relative; }
+.project-card-body .project-arrow { top: -1px; right: -41px; }
+/* Stretch the title link across the card body without making its description
+   or diagram part of its accessible name. The external link remains separate. */
+.project-card-body .project-link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.project-card-body .project-link:focus-visible::after { outline: 2px solid var(--lime); outline-offset: -3px; }
 .project-item:hover, .project-item:focus-within { border-color: var(--lime); }
 .project-external { display: flex; align-items: center; gap: 7px; width: fit-content; min-height: 44px; padding-inline: 17px; margin-bottom: 4px; color: var(--lime); font-size: 13px; }
 .project-external:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -144,7 +151,7 @@ main:focus { outline: none; }
 .visual-bottom { text-transform: uppercase; border-top: 1px solid #ffffff21; padding-top: 7px; }
 .visual-graphic { width: 100%; height: 100%; min-height: 0; align-self: center; transition: transform .5s cubic-bezier(.2,.7,.3,1); }
 .visual-guide { fill: none; stroke: currentColor; stroke-dasharray: 3 6; opacity: .27; }
-.project-link:hover .visual-graphic { transform: scale(1.065); }
+.project-card-body:hover .visual-graphic { transform: scale(1.065); }
 .diagram-signal { fill: none; stroke-linecap: round; opacity: 0; }
 .diagram-swatch { opacity: .67; }
 @media (prefers-reduced-motion: no-preference) {
@@ -468,7 +475,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reading-progress { display: none; }
-  .feature-card:hover .visual-graphic, .project-link:hover .visual-graphic, .feature-card:hover .feature-arrow { transform: none; }
+  .feature-card:hover .visual-graphic, .project-card-body:hover .visual-graphic, .feature-card:hover .feature-arrow { transform: none; }
 }
 
 

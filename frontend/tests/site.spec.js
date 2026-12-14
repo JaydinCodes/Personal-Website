@@ -582,3 +582,22 @@ test('initial reduced motion avoids loading scroll choreography and can be re-en
   await page.emulateMedia({reducedMotion:'no-preference'})
   await expect(page.locator('[data-motion-engine="ready"]')).toHaveCount(1)
 })
+
+
+test('archive title and source links match visible labels and retain card navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/projects', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.wordmark')).toHaveAccessibleName('JM/ — Jaydin Morrison home')
+  const card = page.locator('.project-item[data-project="order-matching-engine"]')
+  const title = card.getByRole('link', { name: 'Read the Order Matching Engine case study' })
+  await expect(title).toHaveText('Order Matching Engine')
+  await expect(card.getByRole('link', { name: 'Launch app: Order Matching Engine' })).toHaveAttribute('href', 'https://order-matching-engine-1bhw.vercel.app/')
+  const source = page.locator('.project-item[data-project="payment-processing"]').getByRole('link', { name: /View source code:/i })
+  await expect(source).toHaveText('Source code')
+  const diagram = card.locator('.project-visual')
+  await diagram.scrollIntoViewIfNeeded()
+  const bounds = await diagram.boundingBox()
+  expect(bounds).not.toBeNull()
+  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await expect(page).toHaveURL(/\/projects\/order-matching-engine$/u)
+})

@@ -49,7 +49,7 @@ export default function SiteNav() {
 
   return <header className="site-header">
     <div className="shell nav-inner">
-      <a href="/#top" className="wordmark" aria-label="Jaydin Morrison home"><span>JM<span>/</span></span></a>
+      <a href="/#top" className="wordmark" aria-label="JM/ — Jaydin Morrison home"><span>JM<span>/</span></span></a>
       <nav className="desktop-nav" aria-label="Main navigation">{[...links, ['contact', 'Contact']].map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={pathname === "/" && active === id ? "location" : undefined}>{label}</a>)}</nav>
       <a className="header-contact" href="/#contact" aria-current={pathname === "/" && active === "contact" ? "location" : undefined}>Let&apos;s build <ArrowUpRight size={16} aria-hidden="true" /></a>
       <button ref={button} className="nav-toggle icon-button" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls={open ? "mobile-navigation" : undefined} onClick={() => setOpen(!open)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
