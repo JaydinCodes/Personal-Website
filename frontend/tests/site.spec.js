@@ -7,7 +7,7 @@ const liveSites = {
   'maison-lacquer': 'https://nails-blue-omega.vercel.app/',
   'wby-games': 'https://wby-delta.vercel.app/',
 }
-const slugs = ['order-matching-engine', 'portfolio-simulation', 'trajectory', 'payment-processing', 'video-platform', 'youtube-trending-analysis', 'cipher-engine', ...Object.keys(liveSites)]
+const slugs = ['footballengineering', 'order-matching-engine', 'portfolio-simulation', 'trajectory', 'payment-processing', 'video-platform', 'youtube-trending-analysis', 'cipher-engine', ...Object.keys(liveSites)]
 
 test('project diagrams play in view and headings reveal on scroll', async ({ page }) => {
   test.setTimeout(90000)
@@ -274,4 +274,30 @@ test('all project routes, robot policy, sitemap, static art, and OG image respon
   expect((await share.body()).length).toBeGreaterThan(10000)
   expect((await request.get('/sculpture.webp')).headers()['content-type']).toContain('image/webp')
   expect((await request.get('/cipher-regression.png')).ok()).toBe(true)
+})
+
+test('featured rail, in-development project and interactive stack stay accessible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#projects', { waitUntil: 'domcontentloaded' })
+  const featured = page.getByRole('region', { name: 'Engineering in focus.' })
+  const track = featured.locator('.featured-track')
+  await expect(track.locator('.feature-card')).toHaveCount(4)
+  await expect(featured.getByRole('button', { name: 'Previous featured project' })).toBeDisabled()
+  await featured.getByRole('button', { name: 'Next featured project' }).click()
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  await featured.getByRole('button', { name: 'Previous featured project' }).click()
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeLessThan(3)
+  await expect(page.locator('.reading-progress')).toBeHidden()
+  await page.getByRole('button', { name: 'AI & Vision', exact: true }).click()
+  await expect(page.locator('.project-gallery .project-item')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Read the FootballEngineering case study' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('FootballEngineering')
+  await expect(page.locator('.detail-status')).toContainText('In development')
+  await expect(page.getByRole('link', { name: 'View source' })).toHaveAttribute('href', 'https://github.com/JaydinCodesAgain/footballengineering')
+  await page.goto('/#stack', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('tab', { name: /backend development/iu }).click()
+  await expect(page.getByRole('tabpanel').locator('.network-active text')).toHaveText('API')
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })

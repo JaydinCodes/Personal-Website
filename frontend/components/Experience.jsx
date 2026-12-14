@@ -19,7 +19,26 @@ export function Experience({ children }) {
       gsap.registerPlugin(ScrollTrigger)
       const media = gsap.matchMedia()
 
+      // The root owns every animation and disposes it when a route unmounts.
+      media.add('(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+        let destroyed = false
+        let disposeScroll
+        import('lenis').then(({ default: Lenis }) => {
+          if (destroyed || cancelled) return
+          const lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.105, anchors: false,
+            prevent: (element) => element instanceof Element && Boolean(element.closest('[data-native-scroll], .project-gallery, input, textarea, select')),
+          })
+          const tick = (seconds) => lenis.raf(seconds * 1000)
+          lenis.on('scroll', ScrollTrigger.update)
+          gsap.ticker.add(tick)
+          disposeScroll = () => { gsap.ticker.remove(tick); lenis.destroy() }
+        }).catch(() => { /* native scrolling remains available */ })
+        return () => { destroyed = true; disposeScroll?.() }
+      }, node)
+
       media.add('(prefers-reduced-motion: no-preference)', (context) => {
+        const progress = node.querySelector('.reading-progress')
+        gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2, invalidateOnRefresh: true } })
         const hero = node.querySelector('.hero')
         if (hero) {
           const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
@@ -28,7 +47,12 @@ export function Experience({ children }) {
             .from('[data-hero-letter]', { yPercent: 88, opacity: 0, duration: 0.63, stagger: 0.021, clearProps: 'transform,opacity' }, 0.03)
             .from('[data-hero-enter]', { y: 12, opacity: 0, duration: 0.45, stagger: 0.075, clearProps: 'transform,opacity' }, 0.18)
 
+          intro.fromTo('.hero-stage', { scale: 0.96, opacity: 0.55 }, { scale: 1, opacity: 1, duration: 1.05, clearProps: 'transform,opacity' }, 0)
+          intro.fromTo('.hero-orbit', { opacity: 0, rotate: -16 }, { opacity: 1, rotate: 0, duration: 1.15, stagger: 0.08 }, 0.14)
           gsap.to('.hero-atmosphere', { y: 86, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+          gsap.to('.hero-stage', { xPercent: 3, yPercent: 8, scale: 1.08, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.7 } })
+        } else {
+          gsap.fromTo(node.querySelectorAll('.detail-intro > *'), { opacity: 0.65, y: 20 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity' })
         }
 
         gsap.utils.toArray('[data-reveal-text]', node).forEach((heading) => {
@@ -47,6 +71,9 @@ export function Experience({ children }) {
           start: 'top 94%', once: true, interval: 0.08, batchMax: 5, onEnter: context.staggerIn,
         })
 
+        gsap.utils.toArray('[data-motion-panel]', node).forEach((panel) => {
+          gsap.fromTo(panel, { y: 26, opacity: 0.72 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', immediateRender: false, clearProps: 'transform,opacity', scrollTrigger: { trigger: panel, start: 'top 95%', once: true } })
+        })
         const gallery = node.querySelector('.project-gallery')
         if (!gallery) return
         let galleryHeight = gallery.offsetHeight
@@ -92,7 +119,7 @@ export function Experience({ children }) {
     }
   }, [])
 
-  return <div ref={root}><div className="intro-signal" aria-hidden="true" /><div className="portfolio-cursor" aria-hidden="true"><span /></div>{children}</div>
+  return <div ref={root}><div className="reading-progress" aria-hidden="true" /><div className="intro-signal" aria-hidden="true" /><div className="portfolio-cursor" aria-hidden="true"><span /></div>{children}</div>
 }
 
 export function MagneticLink({ children, ...props }) {

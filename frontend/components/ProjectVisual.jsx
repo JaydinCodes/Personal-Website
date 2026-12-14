@@ -110,6 +110,18 @@ export default function ProjectVisual({ project }) {
           <path d="m32 175 78-28 71 8 80-62 67 10 104-72v155H32Z" fill="currentColor" opacity=".10" />
           {[[110, 147], [181, 155], [261, 93], [328, 103], [432, 31]].map(([left, top], index) => <circle className="diagram-node" style={{ '--diagram-delay': `${index * 390}ms` }} key={left} cx={left} cy={top} r="6" fill="currentColor" />)}
         </>}
+        {project.art === 'football' && <>
+          <rect x="45" y="22" width="390" height="176" rx="3" fill="none" stroke="currentColor" opacity=".6" />
+          <path d="M240 22V198M45 65h65v90H45m390-90h-65v90h65" stroke="currentColor" fill="none" opacity=".55" />
+          <circle cx="240" cy="110" r="31" stroke="currentColor" fill="none" opacity=".55" />
+          <path className="visual-guide" d="M100 58 194 91 267 130 371 78" />
+          <path className="diagram-signal diagram-trace" pathLength="100" d="M100 58 194 91 267 130 371 78" stroke="currentColor" />
+          {[[100,58],[150,143],[194,91],[267,130],[371,78],[325,166]].map(([x,y],index) => <g key={x}>
+            <rect x={x-11} y={y-16} width="22" height="32" fill="none" stroke="currentColor" opacity={index % 2 ? ".5" : ".9"} />
+            <circle className="diagram-node" cx={x} cy={y} r="4" fill="currentColor" style={{ '--diagram-delay': index * 290 + 'ms' }} />
+          </g>)}
+          <circle cx="233" cy="105" r="4" fill="#f1f0ec" />
+        </>}
         {project.art === 'flow' && <>
           <path d="M113 110H367M240 110V40m0 70v70" stroke="currentColor" strokeDasharray="4 6" fill="none" />
           <path className="diagram-signal diagram-packets" pathLength="100" d="M108 110H372M240 110V40M240 110v70" stroke="currentColor" />

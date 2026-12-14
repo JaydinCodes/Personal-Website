@@ -7,7 +7,7 @@ export const metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'Jaydin Morrison | Software Engineer & Freelance Developer', template: '%s | Jaydin Morrison' },
   description:
-    'Jaydin Morrison is a software engineer and freelance developer building web products, backend systems, and workflow automation.',
+    'Jaydin Morrison is a software engineer and freelance developer building digital products, intelligent systems, backend services and workflow automation.',
   openGraph: { type: 'website', siteName: 'Jaydin Morrison', locale: 'en_US' },
   twitter: { card: 'summary_large_image' },
 }
