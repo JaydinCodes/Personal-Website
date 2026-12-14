@@ -120,7 +120,7 @@ function StackNetwork({ active }) {
     {networkNodes.map(({ id, label, x, y }) => <g key={id} className={active === id ? 'network-active' : undefined}>
       <path className="network-edge" d={'M160 112 L' + x + ' ' + y} />
       {active === id && <motion.path className="network-signal" d={'M160 112 L' + x + ' ' + y} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : 0.55, ease: 'easeOut' }} />}
-      <motion.circle className="network-node" cx={x} cy={y} r={19} animate={{ r: active === id ? 23 : 19 }} transition={{ duration: reduced ? 0 : 0.3 }} />
+      <circle className="network-node" cx={x} cy={y} r={19} />
       <text x={x} y={y + 4} textAnchor="middle">{label}</text>
     </g>)}
     <circle cx="160" cy="112" r="27" className="network-core" />

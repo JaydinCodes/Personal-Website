@@ -401,8 +401,8 @@ html.lenis, html.lenis body { height: auto; }
 .featured-header h3 { font-size: clamp(25px,3.4vw,43px); font-weight: 650; line-height: 1.08; margin-top: 5px; letter-spacing: -.035em; }
 .feature-kicker { color: var(--lime); }
 .featured-actions { display: flex; gap: 6px; flex: none; }
-.featured-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,64%); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1px; padding: 1px 1px 12px; scrollbar-width: thin; scrollbar-color: #706a91 var(--surface); }
-.feature-card { min-width: 0; scroll-snap-align: start; border: 1px solid var(--line); background: var(--base); overflow: hidden; transition: border-color .3s, background .3s; }
+.featured-track { display: flex; min-width: 0; width: 100%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1px; padding: 1px 1px 12px; scrollbar-width: thin; scrollbar-color: #706a91 var(--surface); }
+.feature-card { flex: 0 0 64%; min-width: 0; scroll-snap-align: start; border: 1px solid var(--line); background: var(--base); overflow: hidden; transition: border-color .3s, background .3s; }
 .feature-card > a { display: block; height: 100%; }
 .feature-card > a:focus-visible { outline-offset: -4px; }
 .feature-card:hover, .feature-card:focus-within { border-color: var(--violet); background: #171421; }
@@ -436,8 +436,8 @@ html.lenis, html.lenis body { height: auto; }
 .network-orbit-inner { stroke: #daff452a; stroke-dasharray: none; }
 .network-edge { stroke: #b5a6ff42; fill: none; stroke-width: 1; }
 .network-signal { stroke: var(--lime); stroke-width: 2; fill: none; }
-.network-node { fill: #171721; stroke: #b5a6ff70; stroke-width: 1; }
-.network-active .network-node { fill: #2d3417; stroke: var(--lime); }
+.network-node { fill: #171721; stroke: #b5a6ff70; stroke-width: 1; transform-box: fill-box; transform-origin: center; transition: transform .3s var(--motion-ease), fill .3s, stroke .3s; }
+.network-active .network-node { fill: #2d3417; stroke: var(--lime); transform: scale(1.21); }
 .network-active text { fill: var(--lime); }
 .network-core { fill: #171721; stroke: var(--violet); stroke-width: 1.5; }
 .stack-network .network-core-text { font: 700 17px var(--display); fill: var(--ink); }
@@ -457,7 +457,8 @@ html.lenis, html.lenis body { height: auto; }
   .hero-orbit:nth-child(3) { top: 12%; right: 15%; width: 51vw; }
   .hero-location { display: none; }
   .featured-work { margin-bottom: 34px; }
-  .featured-track { grid-auto-columns: minmax(0,88%); gap: 10px; }
+  .featured-track { gap: 10px; }
+  .feature-card { flex-basis: 88%; }
   .feature-card .project-visual { aspect-ratio: 1.65; padding: 10px; }
   .feature-info { padding: 14px; }
   .feature-info h4 { font-size: 23px; }
