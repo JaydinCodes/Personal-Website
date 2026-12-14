@@ -27,18 +27,18 @@ export function ProjectGallery() {
         <span className="eyebrow rail-count" aria-live="polite">{String(items.length).padStart(2, '0')} PROJECTS</span>
       </div>
     </div>
+    <h2 className="visually-hidden">Project collection</h2>
     <div className="shell project-gallery" data-native-scroll data-featured={category === 'All'}>
       {items.map((project) => <motion.article key={project.slug} className="project-item" data-project={project.slug} layout={ready && !reduced ? "position" : false} initial={ready && !reduced && category !== "All" ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
-        <ProjectTransitionLink href={`/projects/${project.slug}`} className="project-link" aria-label={`Read ${project.title.startsWith('The ') ? '' : 'the '}${project.title} case study`}>
+        <div className="project-card-body">
           <ProjectVisual project={project} />
           <div className="project-info">
-            <p className="eyebrow">{project.type}</p>
-            <h3>{project.title}</h3>
+            <p className="eyebrow">{project.type}<span className="project-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span></p>
+            <h3><ProjectTransitionLink href={`/projects/${project.slug}`} className="project-link" aria-label={`Read ${project.title.startsWith('The ') ? '' : 'the '}${project.title} case study`}>{project.title}</ProjectTransitionLink></h3>
             <p>{project.description}</p>
-            <span className="project-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span>
           </div>
-        </ProjectTransitionLink>
-        <a className="project-external" href={project.demo || projectRepo(project)} target="_blank" rel="noreferrer" aria-label={`${project.standaloneApp ? 'Launch app' : project.demo ? 'Open live site' : 'View source'}: ${project.title}`}>
+        </div>
+        <a className="project-external" href={project.demo || projectRepo(project)} target="_blank" rel="noreferrer" aria-label={`${project.standaloneApp ? 'Launch app' : project.demo ? 'Open live site' : 'View source code'}: ${project.title}`}>
           {project.standaloneApp ? 'Launch app' : project.demo ? 'Live site' : 'Source code'} <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </motion.article>)}

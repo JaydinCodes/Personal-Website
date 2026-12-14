@@ -14,7 +14,7 @@ const selected = [
 
 function ProjectArtwork({project}) {
   const capture=project.showcase || project.preview
-  if(project.slug==='project-odysseus')return <div className="showcase-brand-art" aria-label="Project Odysseus brand illustration, not a website screenshot">
+  if(project.slug==='project-odysseus')return <div className="showcase-brand-art" role="img" aria-label="Project Odysseus brand illustration, not a website screenshot">
     <span className="brand-art-mark" aria-hidden="true">O<span>.</span></span>
     <div><p>PROJECT ODYSSEUS</p><strong>Academic support.<br/>Real progress.</strong><small>CAPS-ALIGNED TUTORING</small></div>
     <span className="showcase-art-caption">EDITORIAL PROJECT ART</span>

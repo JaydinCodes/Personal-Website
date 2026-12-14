@@ -1,0 +1,10 @@
+/* Accessibility refinements, without restyling the approved layout. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.bespoke-detail[data-case-style='education'] .case-opening :focus-visible{outline-color:#30254e}
+.case-pipeline button:focus-visible{outline-offset:1px}
+.case-chapter-nav a:focus-visible,.project-filters button:focus-visible{outline-offset:2px}
+@media (forced-colors:active){
+  .site-button,.project-filters button,.case-pipeline-stages li{border:1px solid ButtonText}
+  .case-pipeline-stages li[data-selected='true'],.project-filters button[aria-pressed='true']{outline:2px solid Highlight}
+  .reading-progress,.portfolio-cursor,.creative-terrain,.creative-contact-terrain{display:none!important}
+}
