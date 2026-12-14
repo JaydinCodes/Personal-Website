@@ -43,23 +43,35 @@ test('project diagrams play in view and headings reveal on scroll', async ({ pag
   await page.mouse.wheel(0, 190)
   await expect(page.locator('html')).toHaveAttribute('data-wheel-intercepted', 'false')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeScroll)
-  await firstCard.locator('.project-visual').evaluate((figure) => figure.scrollIntoView({ block: 'center' }))
+  // The wheel check may consume the one-shot animation. Rearm it offscreen.
+  const figure = firstCard.locator('.project-visual')
+  await page.locator('.project-item').last().evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(figure).not.toBeInViewport()
+  await expect(figure).not.toHaveAttribute('data-visual-active', 'true')
+  await expect(bid).toHaveCSS('animation-name', 'none')
+  await figure.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await expect(bid).toHaveCSS('animation-name', 'bid-depth')
-  const start = await bid.evaluate((bar) => getComputedStyle(bar).transform)
-  await expect.poll(() => bid.evaluate((bar) => getComputedStyle(bar).transform)).not.toBe(start)
+  const isContracting = (bar) => {
+    const transform = getComputedStyle(bar).transform
+    return transform !== 'none' && new DOMMatrixReadOnly(transform).a < 0.99
+  }
+  await expect.poll(() => bid.evaluate(isContracting), { intervals: [50, 100, 200] }).toBe(true)
   await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(bid).toHaveCSS('animation-name', 'none')
 
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // Navigate with motion disabled, then enable it only once the diagram is in view.
   await firstCard.getByRole('link', { name: /case study/iu }).click()
   await expect(page).toHaveURL(/\/projects\/order-matching-engine$/u)
-  const detailBid = page.locator('.diagram-bid').first()
-  await page.locator('.project-visual').evaluate((figure) => figure.scrollIntoView({ block: 'center' }))
+  const detailFigure = page.locator('.project-visual')
+  const detailBid = detailFigure.locator('.diagram-bid').first()
+  await detailFigure.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(detailFigure).toHaveAttribute('data-visual-active', 'true')
+  await expect(detailBid).toHaveCSS('animation-name', 'none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(detailBid).toHaveCSS('animation-name', 'bid-depth')
-  const detailStart = await detailBid.evaluate((bar) => getComputedStyle(bar).transform)
-  await expect.poll(() => detailBid.evaluate((bar) => getComputedStyle(bar).transform)).not.toBe(detailStart)
+  await expect.poll(() => detailBid.evaluate(isContracting), { intervals: [50, 100, 200] }).toBe(true)
   await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
 })
 
