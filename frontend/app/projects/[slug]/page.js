@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code2 } from 'lucide-react'
 import ProjectVisual from '@/components/ProjectVisual'
+import { CaseStudyDemo } from '@/components/ProjectPlayground'
 import SiteNav from '@/components/layout/SiteNav'
 import { Experience } from '@/components/Experience'
 import { ProjectTransitionLink } from '@/components/RouteTransitions'
@@ -50,7 +51,7 @@ export default async function ProjectPage({ params }) {
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <SiteNav />
-    <Experience><main id="main-content" className="shell detail-page" tabIndex={-1}>
+    <Experience><main id="main-content" className="shell detail-page experiment-detail" data-project={project.slug} tabIndex={-1}>
       <Link className="text-link detail-back" href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
       <header className="detail-intro">
         <p className="eyebrow section-mark"><span>{project.number} /</span> {project.type}{project.status && <span className="detail-status"> / {project.status}</span>}</p>
@@ -69,6 +70,7 @@ export default async function ProjectPage({ params }) {
           <ul>{project.tech.map((item) => <li key={item}>{item}</li>)}</ul>
         </aside>}
       </div>
+      <CaseStudyDemo slug={project.slug} />
       {project.preview && <section className="detail-walkthrough" aria-labelledby="walkthrough-heading">
         <h2 id="walkthrough-heading" data-reveal-text>Interface walkthrough</h2>
         <div className="walkthrough-pair" data-reveal>

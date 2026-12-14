@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 
-const links = [['about', 'About'], ['projects', 'Work'], ['services', 'Services'], ['stack', 'Stack']]
+const links = [['playground', 'Lab'], ['about', 'About'], ['projects', 'Work'], ['services', 'Services'], ['stack', 'Stack']]
 
 export default function SiteNav() {
   const [open, setOpen] = useState(false)
