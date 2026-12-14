@@ -194,7 +194,7 @@ export function Experience({ children }) {
           clearLight()
           clearMagnet()
         }
-        const onScroll = () => { clearLight(); clearMagnet() }
+        const onScroll = () => { cancelAnimationFrame(frame); frame = 0; sample = null; clearLight(); clearMagnet() }
         const onFocus = () => { clearMagnet() }
         const onVisibility = () => { if (document.hidden) hide() }
         window.addEventListener('pointermove', move, { passive: true })

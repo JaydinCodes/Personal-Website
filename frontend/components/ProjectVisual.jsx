@@ -78,7 +78,7 @@ export default function ProjectVisual({ project }) {
     if (!figure) return
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio >= 0.25) figure.dataset.visualActive = 'true'
-      else if (!entry.isIntersecting) delete figure.dataset.visualActive
+      else delete figure.dataset.visualActive
     }, { threshold: [0, 0.25] })
     observer.observe(figure)
     return () => observer.disconnect()
