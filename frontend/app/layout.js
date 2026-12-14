@@ -2,6 +2,7 @@ import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './atelier.css'
 import './creative.css'
+import './premium-motion.css'
 import { RouteTransitions } from '@/components/RouteTransitions'
 import { siteUrl } from '@/data/case-studies'
 

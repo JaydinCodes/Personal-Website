@@ -64,7 +64,7 @@ export default function Home() {
 
           <section className="creative-work" id="projects" aria-labelledby="projects-heading">
             <div className="shell creative-section-heading">
-              <div><SectionMark>Featured work</SectionMark><h2 id="projects-heading" data-reveal-text>Selected projects.</h2></div>
+              <div><SectionMark>Featured work</SectionMark><h2 id="projects-heading" data-reveal-text><span className="kinetic-type-line" data-type-track="right">Selected projects.</span></h2></div>
               <p data-reveal>A collection of real-world projects — from computer vision and financial systems to business platforms and analytics.</p>
             </div>
             <FeaturedShowcase />
@@ -105,7 +105,7 @@ export default function Home() {
 
           <section className="creative-about" id="about" aria-labelledby="about-heading">
             <div className="shell creative-about-grid">
-              <div className="creative-about-art" aria-hidden="true"><div className="about-orbit"/><div className="about-monogram">JM<span>/</span></div><p>ENGINEERING / WITH INTENT</p></div>
+              <div className="creative-about-art" data-spotlight-target aria-hidden="true"><div className="about-orbit"/><div className="about-monogram">JM<span>/</span></div><p>ENGINEERING / WITH INTENT</p></div>
               <div className="creative-about-copy">
                 <SectionMark>About</SectionMark>
                 <h2 id="about-heading" data-reveal-text>Engineer. Problem solver.<br/><em>Product builder.</em></h2>
@@ -116,11 +116,11 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="creative-contact" id="contact" aria-labelledby="contact-heading">
+          <section className="creative-contact" id="contact" aria-labelledby="contact-heading" data-spotlight-target>
             <div className="creative-contact-terrain" aria-hidden="true"/>
             <div className="shell">
               <SectionMark>Get in touch</SectionMark>
-              <h2 id="contact-heading" data-reveal-text>Let&apos;s build<br/>something <em>meaningful.</em></h2>
+              <h2 id="contact-heading" data-reveal-text><span className="kinetic-type-line" data-type-track="right">Let&apos;s build</span><br/> <span className="kinetic-type-line" data-type-track="left">something <em>meaningful.</em></span></h2>
               <div className="creative-contact-actions" data-reveal>
                 <MagneticLink href="#project-brief" className="site-button primary-button">Start an enquiry <ArrowUpRight size={18} aria-hidden="true"/></MagneticLink>
                 <SocialLinks />

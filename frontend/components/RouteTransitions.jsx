@@ -9,28 +9,74 @@ const TransitionContext = createContext(null)
 export function RouteTransitions({ children }) {
   const pathname = usePathname()
   const router = useRouter()
-  const pending = useRef(null)
-  const busy = useRef(false)
-  useLayoutEffect(() => { pending.current?.() }, [pathname])
-  useEffect(() => () => pending.current?.(), [])
+  const active = useRef(null)
 
-  const navigate = useCallback((href) => {
-    if (typeof document.startViewTransition !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || busy.current || href === pathname || href.includes('#')) return false
-    busy.current = true
-    let transition
+  useLayoutEffect(() => {
+    const transaction = active.current
+    if (transaction && pathname !== transaction.from) transaction.finish?.()
+  }, [pathname])
+
+  useEffect(() => () => {
+    const transaction = active.current
+    transaction?.finish?.()
+    transaction?.transition?.skipTransition()
+    transaction?.cleanup?.()
+  }, [])
+
+  const navigate = useCallback((href, link) => {
+    if (typeof href !== 'string' || !href.startsWith('/') || href.includes('#') || href === pathname ||
+        typeof document.startViewTransition !== 'function' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    // A rapid subsequent navigation should never be blocked by a pending animation.
+    if (active.current) {
+      active.current.finish?.()
+      active.current.transition?.skipTransition()
+      active.current.cleanup?.()
+      return false
+    }
+
+    const root = document.documentElement
+    const isDetail = /^\/projects\/[^/?]+\/?$/.test(href)
+    const source = isDetail ? (link?.closest('.showcase-row,.project-item')?.querySelector('h3') || link?.closest('.next-case')?.querySelector('strong')) : null
+    const transaction = { from:pathname, transition:null, finish:null, cleanup:null }
+    active.current = transaction
+    root.dataset.routeMotion = 'outgoing'
+    if (source) {
+      source.dataset.transitionTitle = 'source'
+      root.dataset.routeShared = 'title'
+    }
+    const cleanup = () => {
+      if (active.current !== transaction) return
+      delete root.dataset.routeMotion
+      delete root.dataset.routeShared
+      if (source) delete source.dataset.transitionTitle
+      active.current = null
+    }
+    transaction.cleanup = cleanup
+
     try {
-      transition = document.startViewTransition(() => new Promise((resolve) => {
-        const timer = window.setTimeout(finish, 1700)
+      const transition = document.startViewTransition(() => new Promise((resolve) => {
+        let done = false
+        const timer = window.setTimeout(finish, 1400)
         function finish() {
+          if (done) return
+          done = true
           window.clearTimeout(timer)
-          pending.current = null
           resolve()
         }
-        pending.current = finish
+        transaction.finish = finish
+        if (active.current !== transaction) { finish(); return }
+        root.dataset.routeMotion = 'incoming'
         try { router.push(href) } catch { finish(); window.location.assign(href) }
       }))
-    } catch { busy.current = false; return false }
-    transition.finished.catch(() => {}).finally(() => { busy.current = false })
+      transaction.transition = transition
+      transition.ready.catch(() => {})
+      transition.updateCallbackDone.catch(() => {})
+      transition.finished.catch(() => {}).finally(cleanup)
+    } catch {
+      cleanup()
+      return false
+    }
     return true
   }, [pathname, router])
 
@@ -39,5 +85,6 @@ export function RouteTransitions({ children }) {
 
 export function ProjectTransitionLink({ href, children, ...props }) {
   const navigate = useContext(TransitionContext)
-  return <Link {...props} href={href} onNavigate={(event) => { if (navigate?.(href)) event.preventDefault() }}>{children}</Link>
+  const link = useRef(null)
+  return <Link {...props} ref={link} href={href} onNavigate={(event) => { if (navigate?.(href,link.current)) event.preventDefault() }}>{children}</Link>
 }

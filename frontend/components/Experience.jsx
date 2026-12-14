@@ -3,6 +3,16 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion, useSpring } from 'framer-motion'
 
+// These profiles animate the existing artwork, never substitute simulated app screenshots.
+const showcaseMotion = {
+  vision: { mask:'inset(0 100% 0 0 round 8px)', x:-24, y:0, depth:18, duration:1.05 },
+  market: { mask:'inset(100% 0 0 0 round 8px)', x:0, y:34, depth:22, duration:.94 },
+  education: { mask:'inset(0 0 100% 0 round 8px)', x:0, y:-18, depth:13, duration:.9 },
+  risk: { mask:'inset(0 50% 0 50% round 8px)', x:0, y:17, depth:19, duration:1 },
+  analytics: { mask:'inset(0 0 0 100% round 8px)', x:26, y:0, depth:16, duration:.92 },
+}
+const fullMask = 'inset(0 0 0 0 round 8px)'
+
 export function Experience({ children }) {
   const root = useRef(null)
 
@@ -17,8 +27,8 @@ export function Experience({ children }) {
       ])
       if (cancelled) return
       gsap.registerPlugin(ScrollTrigger)
-      node.dataset.motionEngine = 'ready'
       const media = gsap.matchMedia()
+      dispose = () => media.revert()
 
       // Native scrolling: animations observe scroll; no wheel interception or scroll proxy.
       media.add('(prefers-reduced-motion: no-preference)', (context) => {
@@ -29,7 +39,7 @@ export function Experience({ children }) {
           // CSS owns the first-paint entrance, so a slow or failed JS chunk cannot hide it.
           // GSAP owns only the scroll-driven transforms on separate elements.
           gsap.to(hero.querySelector('.hero-stage'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
-        } else if (!hero) {
+        } else if (!hero && document.documentElement.dataset.routeMotion !== 'incoming') {
           gsap.fromTo(node.querySelectorAll('.detail-intro > *'), { opacity: 0.65, y: 20 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity' })
         }
 
@@ -55,48 +65,158 @@ export function Experience({ children }) {
         gsap.utils.toArray('[data-story-line]', node).forEach((line) => {
           gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: line.closest('section'), start: 'top 80%', end: 'bottom 45%', scrub: true } })
         })
-        gsap.utils.toArray('[data-showcase-art]', node).forEach((art) => {
-          gsap.fromTo(art, { y: 15 }, { y: -15, ease: 'none', scrollTrigger: { trigger: art.closest('article'), start: 'top bottom', end: 'bottom top', scrub: true } })
+        const showcases = gsap.utils.toArray('[data-showcase]', node)
+        showcases.forEach((row) => {
+          const profile = showcaseMotion[row.dataset.showcase]
+          const mask = row.querySelector('[data-showcase-reveal]')
+          const copy = row.querySelectorAll('.showcase-copy > :is(h3,p)')
+          const rule = row.querySelector('.showcase-motion-line')
+          if (!profile || !mask) return
+          // No pre-hidden markup: a failed/disabled script leaves the work visible.
+          // Mask, depth and hover each have a separate DOM layer.
+          const timeline = gsap.timeline({
+            scrollTrigger: { trigger: row, start: 'top 87%', once: true },
+            onStart: () => { row.dataset.motionReveal = 'playing' },
+            onComplete: () => { row.dataset.motionReveal = 'complete' },
+          })
+          timeline.fromTo(mask, { clipPath: profile.mask, x:profile.x, y:profile.y }, {
+            clipPath: fullMask, x:0, y:0, duration:profile.duration, ease:'power3.inOut',
+            immediateRender:false, clearProps:'clipPath,transform',
+          }, 0)
+          timeline.fromTo(copy, { y:20, opacity:.58 }, {
+            y:0, opacity:1, duration:.72, stagger:.065, ease:'power3.out',
+            immediateRender:false, clearProps:'transform,opacity',
+          }, .12)
+          if (rule) timeline.fromTo(rule, { scaleX:0 }, { scaleX:1, duration:.85, ease:'power3.out', immediateRender:false }, .1)
         })
-        const gallery = node.querySelector('.project-gallery')
-        if (!gallery) return
-        let galleryHeight = gallery.offsetHeight
-        const observer = new ResizeObserver(() => {
-          const height = gallery.offsetHeight
-          if (height === galleryHeight) return
-          galleryHeight = height
+        // Refresh positions when disclosure panels, images or responsive wrapping change layout.
+        const layout = node.querySelector('main')
+        let previousSize = layout ? [layout.offsetWidth,layout.offsetHeight] : [0,0]
+        const layoutObserver = new ResizeObserver(() => {
+          if (!layout) return
+          const size = [layout.offsetWidth,layout.offsetHeight]
+          if (size[0] === previousSize[0] && size[1] === previousSize[1]) return
+          previousSize = size
           ScrollTrigger.refresh(true)
         })
-        observer.observe(gallery)
-        return () => observer.disconnect()
+        if (layout) layoutObserver.observe(layout)
+        const toggle = () => ScrollTrigger.refresh(true)
+        node.addEventListener('toggle', toggle, true)
+        return () => {
+          layoutObserver.disconnect()
+          node.removeEventListener('toggle', toggle, true)
+          showcases.forEach(row => delete row.dataset.motionReveal)
+        }
+      }, node)
+
+      media.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.utils.toArray('[data-showcase-art]', node).forEach((art) => {
+          const row = art.closest('[data-showcase]')
+          const profile = showcaseMotion[row?.dataset.showcase]
+          if (!profile) return
+          gsap.fromTo(art, { y:profile.depth }, {
+            y:-profile.depth, ease:'none',
+            scrollTrigger:{trigger:row,start:'top bottom',end:'bottom top',scrub:true,invalidateOnRefresh:true},
+          })
+        })
+        gsap.utils.toArray('[data-type-track]', node).forEach((line) => {
+          const direction = line.dataset.typeTrack === 'left' ? -1 : 1
+          gsap.fromTo(line, { x:direction * 28, y:14 }, {
+            x:0, y:0, ease:'none',
+            scrollTrigger:{trigger:line.closest('h2'),start:'top bottom',end:'top 55%',scrub:true},
+          })
+        })
       }, node)
 
       media.add('(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
         const cursor = node.querySelector('.portfolio-cursor')
         const moveX = gsap.quickTo(cursor, 'x', { duration: 0.23, ease: 'power3' })
         const moveY = gsap.quickTo(cursor, 'y', { duration: 0.23, ease: 'power3' })
+        let frame = 0
+        let sample
+        let lit = null
+        let magnetic = null
+        const clearLight = () => {
+          if (!lit) return
+          delete lit.dataset.spotlight
+          lit.style.removeProperty('--spot-x')
+          lit.style.removeProperty('--spot-y')
+          lit = null
+        }
+        const clearMagnet = () => {
+          if (!magnetic) return
+          magnetic.style.removeProperty('--magnet-x')
+          magnetic.style.removeProperty('--magnet-y')
+          delete magnetic.dataset.magnetActive
+          magnetic = null
+        }
+        function paint() {
+          frame = 0
+          if (!sample || document.hidden) return
+          const { clientX:x, clientY:y, target } = sample
+          const element = target instanceof Element ? target : null
+          const candidateLight = element?.closest('[data-spotlight-target]')
+          const candidateButton = element?.closest('[data-magnetic]')
+          const light = candidateLight && node.contains(candidateLight) ? candidateLight : null
+          const button = candidateButton && node.contains(candidateButton) ? candidateButton : null
+          if (light !== lit) { clearLight(); lit = light }
+          if (button !== magnetic) { clearMagnet(); magnetic = button }
+          if (lit && node.contains(lit)) {
+            const bounds = lit.getBoundingClientRect()
+            if (bounds.width && bounds.height) {
+              lit.style.setProperty('--spot-x', Math.max(0,Math.min(100,(x-bounds.left)/bounds.width*100)).toFixed(2)+'%')
+              lit.style.setProperty('--spot-y', Math.max(0,Math.min(100,(y-bounds.top)/bounds.height*100)).toFixed(2)+'%')
+              lit.dataset.spotlight = 'active'
+            }
+          }
+          if (magnetic && node.contains(magnetic)) {
+            const bounds = magnetic.getBoundingClientRect()
+            const clamp = (value,limit) => Math.max(-limit,Math.min(limit,value))
+            magnetic.style.setProperty('--magnet-x', clamp((x-bounds.left-bounds.width/2)*.13,7).toFixed(2)+'px')
+            magnetic.style.setProperty('--magnet-y', clamp((y-bounds.top-bounds.height/2)*.18,5).toFixed(2)+'px')
+            magnetic.dataset.magnetActive = 'true'
+          }
+        }
         const move = (event) => {
           if (event.pointerType !== 'mouse') return
           moveX(event.clientX)
           moveY(event.clientY)
           cursor.dataset.visible = 'true'
           cursor.dataset.active = String(Boolean(event.target instanceof Element && event.target.closest('a, button, summary')))
+          sample = event
+          if (!frame) frame = requestAnimationFrame(paint)
         }
-        const hide = () => { cursor.dataset.visible = 'false' }
+        const hide = () => {
+          cursor.dataset.visible = 'false'
+          cancelAnimationFrame(frame)
+          frame = 0
+          sample = null
+          clearLight()
+          clearMagnet()
+        }
+        const onScroll = () => { clearLight(); clearMagnet() }
+        const onFocus = () => { clearMagnet() }
+        const onVisibility = () => { if (document.hidden) hide() }
         window.addEventListener('pointermove', move, { passive: true })
         window.addEventListener('blur', hide)
+        window.addEventListener('scroll', onScroll, {passive:true})
+        document.addEventListener('focusin', onFocus)
+        document.addEventListener('visibilitychange', onVisibility)
         document.documentElement.addEventListener('pointerleave', hide)
         return () => {
           window.removeEventListener('pointermove', move)
           window.removeEventListener('blur', hide)
+          window.removeEventListener('scroll', onScroll)
+          document.removeEventListener('focusin', onFocus)
+          document.removeEventListener('visibilitychange', onVisibility)
           document.documentElement.removeEventListener('pointerleave', hide)
           hide()
         }
       }, node)
-      dispose = () => media.revert()
+      node.dataset.motionEngine = 'ready'
     }
 
-    start().catch(() => { if (!cancelled) node.dataset.motionEngine = 'fallback' })
+    start().catch(() => { if (!cancelled) { dispose?.(); node.dataset.motionEngine = 'fallback' } })
     return () => {
       cancelled = true
       dispose?.()
@@ -120,8 +240,8 @@ export function MagneticLink({ children, ...props }) {
   function handleMove(event) {
     if (reduced || event.pointerType !== 'mouse') return
     const bounds = event.currentTarget.getBoundingClientRect()
-    horizontal.set((event.clientX - bounds.left - bounds.width / 2) * 0.1)
-    vertical.set((event.clientY - bounds.top - bounds.height / 2) * 0.16)
+    horizontal.set(Math.max(-9,Math.min(9,(event.clientX - bounds.left - bounds.width / 2) * .14)))
+    vertical.set(Math.max(-6,Math.min(6,(event.clientY - bounds.top - bounds.height / 2) * .19)))
   }
 
   function reset() {
