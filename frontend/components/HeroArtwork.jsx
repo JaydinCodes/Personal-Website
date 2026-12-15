@@ -1,9 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
-// The exact globe art is isolated from the approved portfolio concept.
-// CSS animation preserves this composition on every device, including without WebGL.
 export default function HeroArtwork() {
   const stage = useRef(null)
   const [visible,setVisible] = useState(false)
@@ -57,11 +56,19 @@ export default function HeroArtwork() {
     <div ref={stage} className="hero-stage creative-stage" data-scene="still" data-motion-state={state} aria-hidden="true">
       <div className="hero-art-frame">
         <div className="hero-atmosphere"/>
-        <div className="scene-object"><div className="sculpture-still"/></div>
+        <div className="scene-object">
+          <Image
+            src="/editorial-globe.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 430px) 320px, (max-width: 760px) 380px, 56vw"
+            className="sculpture-still"
+          />
+        </div>
         <div className="scene-rotor"><i/><i/><i/></div>
         <div className="creative-orbit-flare"/>
         <span className="art-cross cross-tl">+</span><span className="art-cross cross-br">+</span>
-        <div className="creative-art-label eyebrow">COMPUTER VISION<br/>DATA SYSTEMS<br/>FULL-STACK<br/>PRODUCT ENGINEERING</div>
       </div>
     </div>
     {motion===true && <button type="button" className="hero-motion-control eyebrow" aria-label="Ambient motion" aria-pressed={enabled} onClick={()=>setEnabled(value=>!value)}><span className="motion-control-dot"/>Motion {enabled?'on':'off'}</button>}

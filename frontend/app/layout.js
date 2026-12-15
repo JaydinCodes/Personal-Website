@@ -1,5 +1,7 @@
 import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/instrument-serif/latin-400.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
 import './atelier.css'
 import './creative.css'
 import './premium-motion.css'

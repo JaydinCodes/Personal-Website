@@ -1,40 +1,40 @@
 import Image from 'next/image'
 import { ArrowUpRight, ArrowRight, ArrowDownRight } from 'lucide-react'
 import CasePipeline from './CasePipeline'
-import { youtubeDays, youtubeObservationCount, youtubeRejectedCount, youtubeSource } from '@/data/case-evidence'
+import { youtubeDays, youtubeObservationCount, youtubeRejectedCount } from '@/data/case-evidence'
 
 const format=(value)=>value.toLocaleString('en-GB')
 
 function SourceLink({href,children}) {
-  return <a href={href} className="case-source-link" target="_blank" rel="noreferrer">{children} <ArrowUpRight size={15} aria-hidden="true"/></a>
+  return <a href={href} className="case-source-link" target="_blank" rel="noreferrer"><span>{children}</span> <ArrowUpRight size={15} aria-hidden="true"/></a>
 }
 
 export function CaseDecisions({profile}) {
   return <section className="case-story" id="case-decisions" aria-labelledby="case-decisions-heading">
     <div className="case-editorial-heading">
-      <p className="eyebrow case-kicker"><span/>01 / DESIGN DECISIONS</p>
+      <p className="eyebrow case-kicker"><span />Design decisions</p>
       <h2 id="case-decisions-heading" data-reveal-text>{profile.story}</h2>
     </div>
     <div className="case-decisions">
-      {profile.decisions.map(([title,description],index)=><article key={title} data-reveal>
-        <span className="eyebrow">0{index+1} /</span>
+      {profile.decisions.map(([title,description])=><article key={title} data-reveal>
         <div><h3>{title}</h3><p>{description}</p></div>
       </article>)}
     </div>
   </section>
 }
 
-export function CaseArchitecture({profile}) {
+export function CaseArchitecture({ profile, children }) {
   return <section className="case-architecture" id="case-system" aria-labelledby="case-system-heading">
     <div className="case-editorial-heading">
-      <p className="eyebrow case-kicker"><span/>02 / SYSTEM WALKTHROUGH</p>
+      <p className="eyebrow case-kicker"><span />System walkthrough</p>
       <h2 id="case-system-heading" data-reveal-text>{profile.pipelineTitle}</h2>
     </div>
     <CasePipeline stages={profile.stages}/>
+    {children}
   </section>
 }
 
-function MatchingEvidence({profile}) {
+function MatchingEvidence() {
   return <>
     <p className="case-evidence-label eyebrow">DOCUMENTED EXAMPLE / NOT LIVE TRADES</p>
     <div className="case-order-example">
@@ -44,12 +44,11 @@ function MatchingEvidence({profile}) {
       <ArrowRight className="case-trade-arrow" aria-hidden="true"/>
       <div className="case-trade-result"><span>Executed</span><strong>3 × 100.50</strong><p>2 units remain resting</p></div>
     </div>
-    <p className="case-caption">The repository’s example illustrates a crossing buy against a resting sell. Execution uses the resting price, not the incoming limit.</p>
-    <SourceLink href={profile.exampleSource}>Read the documented matching example</SourceLink>
+    <p className="case-caption">This example illustrates a crossing buy against a resting sell. Execution uses the resting price, not the incoming limit.</p>
   </>
 }
 
-function RiskEvidence({profile}) {
+function RiskEvidence() {
   const models=[
     ['MVN','Normal Monte Carlo','A baseline using historical means and a covariance matrix.'],
     ['BOOT','Historical bootstrap','Resamples historical return days to retain empirical outcomes.'],
@@ -62,15 +61,14 @@ function RiskEvidence({profile}) {
         <span className="eyebrow">{code}</span><h3>{title}</h3><p>{description}</p>
       </article>)}
     </div>
-    <div className="case-risk-note"><ArrowDownRight size={31} strokeWidth={1.5} aria-hidden="true"/><div><h3>Tail severity matters.</h3><p>The repository’s example findings report broadly similar normal and bootstrap VaR, but more severe bootstrap CVaR and wider stressed losses. These are reported qualitative findings, not an independently reproduced performance result.</p></div></div>
+    <div className="case-risk-note"><ArrowDownRight size={31} strokeWidth={1.5} aria-hidden="true"/><div><h3>Tail severity matters.</h3><p>Reported findings show broadly similar normal and bootstrap VaR, but more severe bootstrap CVaR and wider stressed losses. These are qualitative findings, not an independently reproduced performance result.</p></div></div>
     <p className="case-caption">The standalone app can explore saved outcomes or a clearly labelled synthetic sample. No return forecast or invented backtest score is presented here.</p>
-    <SourceLink href={profile.exampleSource}>Read the original model assumptions and findings</SourceLink>
   </>
 }
 
-function FootballEvidence({project,profile}) {
+function FootballEvidence({project}) {
   return <>
-    <p className="case-evidence-label eyebrow">RECORDED MATCH / REPOSITORY OUTPUT</p>
+    <p className="case-evidence-label eyebrow">RECORDED MATCH / ANALYSIS OUTPUT</p>
     <figure className="creative-detail-output case-football-output">
       <Image src={project.showcase.src} alt={project.showcase.alt} width={1200} height={600} sizes="(max-width: 760px) 90vw, 1100px" style={{width:'100%',height:'auto'}}/>
       <figcaption>{project.showcase.label} · development evidence, not independently validated accuracy</figcaption>
@@ -80,7 +78,6 @@ function FootballEvidence({project,profile}) {
       <div><span className="case-state-mark interpolated"/><strong>Interpolated</strong><p>Short gap, explicitly flagged.</p></div>
       <div><span className="case-state-mark lost"/><strong>Lost / unknown</strong><p>No fabricated certainty.</p></div>
     </div>
-    <SourceLink href={profile.exampleSource}>Inspect the original possession chart</SourceLink>
   </>
 }
 
@@ -101,8 +98,7 @@ function AnalyticsEvidence() {
         </li>)}
       </ol>
     </figure>
-    <p className="case-caption">Computed from the seven saved category aggregates in the dashboard source. Repeated videos can occur on different dates. These sums are neither daily new views nor unique viewer counts.</p>
-    <SourceLink href={youtubeSource}>Inspect the historical dashboard data</SourceLink>
+    <p className="case-caption">Computed from the seven saved category aggregates. Repeated videos can occur on different dates. These sums are neither daily new views nor unique viewer counts.</p>
   </>
 }
 
@@ -128,13 +124,13 @@ const evidenceTitles={
 export function CaseEvidence({project,profile}) {
   return <section className="case-evidence" id="case-evidence" aria-labelledby="case-evidence-heading">
     <div className="case-editorial-heading">
-      <p className="eyebrow case-kicker"><span/>03 / EVIDENCE &amp; METHODOLOGY</p>
+      <p className="eyebrow case-kicker"><span />Evidence</p>
       <h2 id="case-evidence-heading" data-reveal-text>{evidenceTitles[profile.style]}</h2>
     </div>
     <div className="case-evidence-body" data-motion-panel>
-      {profile.style==='market' && <MatchingEvidence profile={profile}/>}
-      {profile.style==='risk' && <RiskEvidence profile={profile}/>}
-      {profile.style==='vision' && <FootballEvidence project={project} profile={profile}/>}
+      {profile.style==='market' && <MatchingEvidence/>}
+      {profile.style==='risk' && <RiskEvidence/>}
+      {profile.style==='vision' && <FootballEvidence project={project}/>}
       {profile.style==='analytics' && <AnalyticsEvidence/>}
       {profile.style==='education' && <EducationEvidence/>}
     </div>
@@ -142,8 +138,9 @@ export function CaseEvidence({project,profile}) {
 }
 
 export function CaseScope({profile}) {
-  return <aside className="case-scope" aria-label="Current scope and source">
-    <div><p className="eyebrow case-kicker"><span/>PROJECT SCOPE</p><h2>What this does — and doesn&apos;t — claim.</h2></div>
-    <div><p>{profile.scope}</p><SourceLink href={profile.source}>{profile.sourceLabel}</SourceLink></div>
+  const isLiveSite = profile.source && !profile.source.includes('github.com')
+  return <aside className="case-scope" aria-label="Project scope">
+    <h2>Project scope</h2>
+    <div><p>{profile.scope}</p>{isLiveSite && <SourceLink href={profile.source}>{profile.sourceLabel}</SourceLink>}</div>
   </aside>
 }

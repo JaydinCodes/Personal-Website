@@ -86,7 +86,7 @@ export default function ProjectVisual({ project }) {
 
   return (
     <figure ref={visual} className={`project-visual theme-${project.theme}`} aria-label={`${project.title}: ${project.flow.join(' to ')}`}>
-      <div className="visual-top" aria-hidden="true"><span>FIG. {project.number}</span><span>PROJECT DIAGRAM</span></div>
+      <div className="visual-top" aria-hidden="true">Project diagram</div>
       <svg className="visual-graphic" viewBox="0 0 480 220" aria-hidden="true">
         {(project.preview || project.art === 'academy') && <g className="diagram-web-art"><WebsiteArt art={project.art} /></g>}
         {project.art === 'book' && <>

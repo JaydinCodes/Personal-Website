@@ -181,14 +181,14 @@ main:focus { outline: none; }
 
 .service-item { border-top: 1px solid var(--line); }
 .service-item:last-child { border-bottom: 1px solid var(--line); }
-.service-item summary { min-height: 74px; display: grid; align-items: center; grid-template-columns: 40px 42px minmax(0, 1fr) auto; gap: 10px; list-style: none; cursor: pointer; transition: color .2s, background .2s; }
+.service-item summary { min-height: 74px; display: grid; align-items: center; grid-template-columns: 31px minmax(0, 1fr) auto; gap: 10px; list-style: none; cursor: pointer; transition: color .2s, background .2s; }
 .service-item summary::-webkit-details-marker { display: none; }
 .service-item summary:hover, .service-item[open] summary { color: var(--lime); }
 .service-item h3 { font-size: 27px; font-weight: 600; line-height: 1.16; }
-.service-item summary > svg:not(.service-toggle), .service-number { color: var(--violet); }
+.service-item summary > svg:not(.service-toggle) { color: var(--violet); }
 .service-toggle { transition: transform .26s; }
 .service-item[open] .service-toggle { transform: rotate(45deg); }
-.service-body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .75fr) auto; gap: 25px; align-items: start; padding: 0 0 24px 102px; color: var(--muted); animation: disclose .25s ease-out; }
+.service-body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .75fr) auto; gap: 25px; align-items: start; padding: 0 0 24px 41px; color: var(--muted); animation: disclose .25s ease-out; }
 .service-body ul { list-style: square; padding-left: 17px; }
 .service-body li::marker { color: var(--violet); }
 .service-body .text-link { min-height: 30px; }
@@ -244,7 +244,7 @@ main:focus { outline: none; }
 .detail-intro > p:last-of-type { max-width: 51ch; margin-top: 15px; color: var(--muted); font-size: 19px; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 19px; }
 .detail-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, .25fr); gap: 17px; margin-block: 40px; }
-.detail-feature .project-visual { border: 1px solid var(--line); aspect-ratio: 2.1; padding: 17px; }
+.detail-feature .project-visual { border: 1px solid var(--line); aspect-ratio: var(--display-ratio); padding: 17px; }
 .detail-feature-wide { grid-template-columns: minmax(0, 1fr); }
 .detail-walkthrough { margin-block: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
 .detail-walkthrough h2 { font-size: 28px; line-height: 1.15; font-weight: 680; margin-bottom: 17px; }
@@ -322,9 +322,9 @@ main:focus { outline: none; }
   .section-heading { margin-bottom: 25px; }
   .about-head { position: static; }
   .about-body { font-size: 16px; }
-  .service-item summary { min-height: 66px; grid-template-columns: 23px 25px minmax(0, 1fr) auto; gap: 6px; }
+  .service-item summary { min-height: 66px; grid-template-columns: 29px minmax(0, 1fr) auto; gap: 6px; }
   .service-item h3 { font-size: 20px; }
-  .service-body { grid-template-columns: 1fr; gap: 12px; padding-left: 54px; }
+  .service-body { grid-template-columns: 1fr; gap: 12px; padding-left: 35px; }
   .stack-tabs { grid-template-columns: 1fr; gap: 10px; margin-top: 23px; }
   .stack-options { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; }
   .stack-options button { grid-template-columns: auto 1fr; line-height: 1.15; font-size: 13px; gap: 5px; }
@@ -423,8 +423,7 @@ html.lenis, html.lenis body { height: auto; }
 .feature-card:hover .feature-arrow { background: var(--lime); color: var(--base); transform: rotate(-7deg); }
 .feature-hint { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); }
 .feature-hint span { color: var(--lime); }
-.gallery-label { flex-basis: 100%; color: var(--violet); margin-bottom: 5px; }
-.project-item { position: relative; overflow: hidden; transition: border-color .3s, box-shadow .3s; }
+.project-item { position: relative; overflow: clip; transition: border-color .3s, box-shadow .3s; }
 .project-item:hover, .project-item:focus-within { box-shadow: 0 12px 36px #0006; }
 .project-item .project-visual { transition: filter .45s var(--motion-ease); }
 .project-item:hover .project-visual { filter: brightness(1.15); }

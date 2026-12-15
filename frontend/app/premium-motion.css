@@ -3,12 +3,17 @@
 .showcase-reveal,.showcase-depth { position:relative; min-width:0; }
 .showcase-reveal { padding-block:7px 12px; }
 .showcase-art { z-index:1; }
-.showcase-number { position:relative; z-index:2; }
+
 .showcase-row { --motion-accent:213,255,114; }
+.showcase-row[data-showcase='kit'] { --motion-accent:235,95,95; }
+.showcase-row[data-showcase='coffee'] { --motion-accent:235,176,112; }
+.showcase-row[data-showcase='lacquer'] { --motion-accent:236,174,196; }
 .showcase-row[data-showcase='market'] { --motion-accent:255,152,139; }
 .showcase-row[data-showcase='education'] { --motion-accent:185,163,255; }
 .showcase-row[data-showcase='risk'] { --motion-accent:212,186,255; }
 .showcase-row[data-showcase='analytics'] { --motion-accent:143,197,255; }
+.studio-service-card::after,.showcase-archive-banner::after { content:''; position:absolute; z-index:0; inset:0; pointer-events:none; background:radial-gradient(ellipse 60% 75% at var(--spot-x,50%) var(--spot-y,50%),#d5ff7215,transparent 75%); opacity:0; transition:opacity .4s var(--motion-ease); }
+.studio-service-card[data-spotlight='active']::after,.showcase-archive-banner[data-spotlight='active']::after { opacity:1; }
 .showcase-motion-line { position:absolute; bottom:0; left:30px; width:calc(100% - 60px); height:1px; transform-origin:left; background:linear-gradient(90deg,rgba(var(--motion-accent),.58),transparent 75%); pointer-events:none; opacity:.65; }
 .showcase-row::after { content:''; position:absolute; z-index:0; inset:0; pointer-events:none; background:radial-gradient(ellipse 55% 85% at var(--spot-x,75%) var(--spot-y,50%),rgba(var(--motion-accent),.13),transparent 75%); opacity:0; transition:opacity .4s var(--motion-ease); }
 .showcase-row[data-spotlight='active']::after { opacity:1; }
@@ -19,16 +24,11 @@
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   [data-magnetic] { transition:translate .24s var(--motion-ease),background .24s,color .24s,border-color .24s; }
   [data-magnetic]:focus-visible { translate:0 0; }
-  .showcase-source,.showcase-all .text-link,.creative-home .social-links a { text-underline-offset:5px; }
-  .showcase-source:hover,.showcase-all .text-link:hover,.creative-home .social-links a:hover { text-decoration:underline; }
+  .showcase-all .text-link,.creative-home .social-links a { text-underline-offset:5px; }
+  .showcase-all .text-link:hover,.creative-home .social-links a:hover { text-decoration:underline; }
   .showcase-actions :is(a,button) svg,.next-case svg { transition:transform .35s var(--motion-ease); }
   .showcase-actions a:hover svg { transform:translate(3px,-3px); }
   .next-case:hover svg { transform:translateX(7px); }
-  .showcase-row[data-showcase='vision']:hover .showcase-screen { transform:rotateX(2deg) rotateY(-2deg) rotateZ(0) scale(1.035); }
-  .showcase-row[data-showcase='market']:hover .showcase-screen { transform:rotateX(4deg) rotateY(5deg) rotateZ(0) scale(1.035); }
-  .showcase-row[data-showcase='education']:hover .showcase-brand-art { transform:rotate(1deg) scale(1.035); }
-  .showcase-row[data-showcase='risk']:hover .showcase-screen { transform:rotateX(-3deg) rotateY(-3deg) rotateZ(0) scale(1.045); }
-  .showcase-row[data-showcase='analytics']:hover .showcase-screen { transform:rotateX(0) rotateY(-5deg) rotateZ(1deg) scale(1.035); }
 }
 @media (prefers-reduced-motion:no-preference) {
   /* A short directional light pass on entrance, not another infinite loop. */
@@ -47,14 +47,13 @@
 @keyframes portfolio-title-out { to { opacity:0; } }
 @keyframes portfolio-title-in { from { opacity:0; } to { opacity:1; } }
 @media(max-width:760px) {
-  .showcase-number{position:absolute;}
+
   .showcase-reveal{padding-block:4px 8px}
   .showcase-motion-line{left:16px;width:calc(100% - 32px)}
 }
 @media(prefers-reduced-motion:reduce) {
   [data-magnetic]{translate:none!important;transition:none!important}
   .showcase-row::after,.creative-contact::after,.creative-about-art::after{opacity:0;transition:none}
-  .showcase-row:hover :is(.showcase-screen,.showcase-brand-art){transform:none!important;transition:none}
   .showcase-reveal,.showcase-depth,.kinetic-type-line{transform:none!important;clip-path:none!important}
   .showcase-actions svg,.next-case svg{transition:none!important;transform:none!important}
   ::view-transition-old(root),::view-transition-new(root),::view-transition-group(root){animation:none!important}
