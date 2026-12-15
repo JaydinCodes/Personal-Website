@@ -6,7 +6,7 @@ import { youtubeDays, youtubeObservationCount, youtubeRejectedCount } from '@/da
 const format=(value)=>value.toLocaleString('en-GB')
 
 function SourceLink({href,children}) {
-  return <a href={href} className="case-source-link" target="_blank" rel="noreferrer">{children} <ArrowUpRight size={15} aria-hidden="true"/></a>
+  return <a href={href} className="case-source-link" target="_blank" rel="noreferrer"><span>{children}</span> <ArrowUpRight size={15} aria-hidden="true"/></a>
 }
 
 export function CaseDecisions({profile}) {

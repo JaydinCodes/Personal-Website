@@ -568,7 +568,15 @@ test('five bespoke case studies preserve links and expose evidence and keyboard-
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(1440)
     for(const width of [320,390,768]){
       await page.setViewportSize({width,height:844})
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth),'case '+slug+' at '+width).toBe(width)
+      await page.evaluate(()=>document.fonts.ready)
+      const layout=await page.evaluate(()=>({
+        scrollWidth:document.documentElement.scrollWidth,
+        offenders:[...document.querySelectorAll('main *')].filter(element=>{
+          const rect=element.getBoundingClientRect()
+          return rect.width>0 && rect.right>window.innerWidth+1
+        }).slice(0,12).map(element=>({tag:element.tagName,className:element.getAttribute('class'),right:Math.round(element.getBoundingClientRect().right)})),
+      }))
+      expect(layout.scrollWidth,'case '+slug+' at '+width+' '+JSON.stringify(layout.offenders)).toBe(width)
       const box=await page.locator('.case-opening').boundingBox()
       expect(box.x+box.width).toBeLessThanOrEqual(width+.5)
     }

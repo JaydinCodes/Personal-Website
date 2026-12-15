@@ -71,6 +71,7 @@ export default async function ProjectPage({ params }) {
           {(project.preview || project.standaloneApp || profile?.style === 'education')
             ? <a className="site-button primary-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">{project.standaloneApp ? 'Launch app' : 'Open live site'} <ArrowUpRight size={17} aria-hidden="true" /></a>
             : <a className="site-button primary-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">Open live preview <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {project.slug === 'youtube-trending-analysis' && <a className="site-button outline-button" href="#youtube-demo">Explore dashboard <ArrowRight size={17} aria-hidden="true" /></a>}
         </div>}
       </header>
       <div className={`detail-feature${project.tech.length ? '' : ' detail-feature-wide'}`} data-reveal>

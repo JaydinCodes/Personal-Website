@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       DJANGO_SECRET_KEY: fo0dLov3R$
       DJANGO_DEBUG: 'False'
