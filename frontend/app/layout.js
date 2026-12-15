@@ -1,22 +1,24 @@
 import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './atelier.css'
-import './studio.css'
+import './creative.css'
+import './premium-motion.css'
+import './case-experiences.css'
+import './production.css'
 import { RouteTransitions } from '@/components/RouteTransitions'
 import { siteUrl } from '@/data/case-studies'
+import { homeTitle, homeDescription, socialMetadata } from '@/data/seo'
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Jaydin Morrison | Software Engineer & Freelance Developer', template: '%s | Jaydin Morrison' },
-  description:
-    'Jaydin Morrison is a software engineer and freelance developer building digital products, intelligent systems, backend services and workflow automation.',
-  openGraph: { type: 'website', siteName: 'Jaydin Morrison', locale: 'en_US' },
-  twitter: { card: 'summary_large_image' },
+  title: { default: homeTitle, template: '%s | Jaydin Morrison' },
+  description: homeDescription,
+  ...socialMetadata({title:homeTitle,description:homeDescription}),
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en-ZA">
       <body><RouteTransitions>{children}</RouteTransitions></body>
     </html>
   )

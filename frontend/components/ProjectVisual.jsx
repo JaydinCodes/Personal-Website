@@ -78,7 +78,7 @@ export default function ProjectVisual({ project }) {
     if (!figure) return
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio >= 0.25) figure.dataset.visualActive = 'true'
-      else if (!entry.isIntersecting) delete figure.dataset.visualActive
+      else delete figure.dataset.visualActive
     }, { threshold: [0, 0.25] })
     observer.observe(figure)
     return () => observer.disconnect()
@@ -88,7 +88,7 @@ export default function ProjectVisual({ project }) {
     <figure ref={visual} className={`project-visual theme-${project.theme}`} aria-label={`${project.title}: ${project.flow.join(' to ')}`}>
       <div className="visual-top" aria-hidden="true"><span>FIG. {project.number}</span><span>PROJECT DIAGRAM</span></div>
       <svg className="visual-graphic" viewBox="0 0 480 220" aria-hidden="true">
-        {project.preview && <g className="diagram-web-art"><WebsiteArt art={project.art} /></g>}
+        {(project.preview || project.art === 'academy') && <g className="diagram-web-art"><WebsiteArt art={project.art} /></g>}
         {project.art === 'book' && <>
           <path d="M30 110H450M240 22V198" className="visual-guide" />
           {curves.map((step) => <g key={step} style={{ '--diagram-delay': `${step * -180}ms` }}>

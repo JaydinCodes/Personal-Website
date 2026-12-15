@@ -6,6 +6,7 @@ export const siteUrl = 'https://jaydinmorrison.vercel.app'
 export const projects = [
   {
     slug: 'order-matching-engine', repo: 'order-matching-engine',
+    demo: 'https://order-matching-engine-1bhw.vercel.app/', standaloneApp: true,
     title: 'Order Matching Engine', category: 'Systems', theme: 'lime', art: 'book',
     type: 'Systems engineering / C++20', tech: ['C++20', 'Make', 'Linux perf'],
     description: 'A limit-order book with price-time priority and a deterministic benchmark harness.',
@@ -33,6 +34,7 @@ export const projects = [
   },
   {
     slug: 'portfolio-simulation', repo: 'portfolio-simulation',
+    demo: 'https://portfolio-simulation-j6r3.vercel.app/', standaloneApp: true,
     title: 'Portfolio Simulation Engine', category: 'Fintech', theme: 'violet', art: 'risk',
     type: 'Quantitative research / R', tech: ['R', 'Shiny', 'plumber', 'renv'],
     description: 'A reproducible simulation tool for comparing downside risk across market scenarios.',
@@ -142,6 +144,7 @@ export const projects = [
   },
   {
     slug: 'youtube-trending-analysis', repo: 'Youtube-Trending-Video-Analysis',
+    demo: 'https://youtubetrending-ten.vercel.app/', standaloneApp: true,
     title: 'YouTube Trending Video Analysis', category: 'Data', theme: 'blue', art: 'bars',
     type: 'Data engineering / Batch ETL', tech: ['Python', 'pandas', 'SQL', 'Jupyter'],
     description: 'A batch pipeline that turns raw trending-video data into query-ready datasets.',
@@ -167,12 +170,24 @@ export const projects = [
     slug: 'footballengineering', repoUrl: 'https://github.com/JaydinCodesAgain/footballengineering',
     title: 'FootballEngineering', category: 'AI & Vision', theme: 'lime', art: 'football',
     status: 'In development', type: 'Computer vision / Sports analytics', tech: ['Python', 'Computer vision', 'Object detection', 'Tracking'],
-    description: 'An in-development computer vision system for turning football footage into live coaching insights.',
+    description: 'An in-development computer vision pipeline for turning football footage into tracking and possession evidence for coaches.',
     problem: 'Make useful match information available to grassroots coaches without relying on manual event logging.',
     contribution: 'I am developing the detection and tracking pipeline and exploring how to convert visual observations into football events.',
     challenge: 'Maintain reliable player and ball tracking across camera movement, occlusion and changing match conditions.',
     architecture: 'The planned architecture combines video ingestion, player and ball detection, tracking, event inference and a live dashboard. The live workflow and accuracy targets are development goals, not validated production results.',
     flow: ['Match footage', 'Track & infer', 'Coach dashboard'],
+    showcase: { src: '/work-football-analysis.png', alt: 'Possession timeline chart produced by the FootballEngineering analysis pipeline', label: 'Recorded-match analysis output' },
+  },
+  {
+    slug: 'project-odysseus', title: 'Project Odysseus', category: 'Websites', theme: 'violet', art: 'academy',
+    type: 'Education / Business platform', tech: [],
+    description: 'A South African tutoring business helping learners build confidence and address gaps through focused academic support.',
+    problem: 'Help learners and parents understand the tutoring offer and find an appropriate next step.',
+    contribution: 'I co-founded Project Odysseus and work on its digital presence.',
+    challenge: 'Communicate the learning support clearly without reducing progress to marks alone.',
+    architecture: 'The public website describes the CAPS-aligned tutoring offer, introduces tutors and provides an enquiry path.',
+    demo: 'https://projectodysseus.live/',
+    flow: ['Learner needs', 'Focused tutoring', 'Progress'],
   },
 ].map((project, index) => ({ ...project, number: String(index + 1).padStart(2, '0') }))
 
