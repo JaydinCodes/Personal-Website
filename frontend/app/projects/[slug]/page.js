@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code2 } from 'lucide-react'
 import ProjectVisual from '@/components/ProjectVisual'
+import YoutubeDashboard from '@/components/YoutubeDashboard'
 import SiteNav from '@/components/layout/SiteNav'
 import { Experience } from '@/components/Experience'
 import { ProjectTransitionLink } from '@/components/RouteTransitions'
@@ -67,6 +68,7 @@ export default async function ProjectPage({ params }) {
           {project.demo && (project.preview || project.standaloneApp || profile?.style === 'education') && <a className="site-button primary-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">{project.standaloneApp ? 'Launch app' : 'Open live site'} <ArrowUpRight size={17} aria-hidden="true" /></a>}
           {source && <a className={`site-button ${project.preview || project.standaloneApp ? 'outline-button' : 'primary-button'}`} data-magnetic href={source} target="_blank" rel="noreferrer"><Code2 size={17} aria-hidden="true" /> View source <ArrowUpRight size={17} aria-hidden="true" /></a>}
           {project.demo && !project.preview && !project.standaloneApp && profile?.style !== 'education' && <a className="site-button outline-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">Open live preview <ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {project.slug === 'youtube-trending-analysis' && <a className="site-button outline-button" href="#youtube-demo">Explore dashboard <ArrowRight size={17} aria-hidden="true" /></a>}
         </div>
       </header>
       <div className={`detail-feature${project.tech.length ? '' : ' detail-feature-wide'}`} data-reveal>
@@ -89,6 +91,7 @@ export default async function ProjectPage({ params }) {
           <AnnotatedScreenshot capture={project.preview.mobile} mobile />
         </div>
       </section>}
+      {project.slug === 'youtube-trending-analysis' && <YoutubeDashboard />}
       {profile && <div className="case-editorial-heading case-technical-heading"><p className="eyebrow case-kicker"><span/>04 / TECHNICAL NOTES</p><h2 data-reveal-text>Behind the build.</h2></div>}
       <div className="detail-notes">{sections.map(([heading, text], sectionIndex) => <section key={heading}><span className="eyebrow">0{sectionIndex + 1} /</span><h2 data-reveal-text>{heading}</h2><p data-reveal>{text}</p></section>)}</div>
       {project.screenshot && <figure className="detail-screenshot" data-reveal>
