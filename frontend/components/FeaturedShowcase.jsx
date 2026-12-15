@@ -1,57 +1,136 @@
-import Image from 'next/image'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
-import { projects, projectRepo } from '@/data/case-studies'
-import ProjectVisual from './ProjectVisual'
+import { projects } from '@/data/case-studies'
+import { projectCovers } from '@/data/project-previews'
+import { LaptopPreview } from './LaptopFrame'
 import { ProjectTransitionLink } from './RouteTransitions'
 
-const selected = [
-  { slug:'footballengineering', label:'COMPUTER VISION / SPORTS ANALYTICS', tone:'vision' },
-  { slug:'order-matching-engine', label:'TRADING SYSTEMS / MARKET INFRASTRUCTURE', tone:'market' },
-  { slug:'project-odysseus', label:'EDUCATION / BUSINESS PLATFORM', tone:'education' },
-  { slug:'portfolio-simulation', label:'QUANTITATIVE FINANCE / RISK ANALYTICS', tone:'risk' },
-  { slug:'youtube-trending-analysis', label:'DATA ENGINEERING / ANALYTICS', tone:'analytics' },
+const webBuilds = [
+  {
+    slug: 'the-kit-locker',
+    index: '01',
+    tag: 'E-COMMERCE STOREFRONT',
+    tone: 'kit',
+    layout: 'flagship',
+    paired: true,
+  },
+  {
+    slug: 'cofffree',
+    index: '02',
+    tag: 'BRAND & WHATSAPP ORDERING',
+    tone: 'coffee',
+    layout: 'spread-wide',
+    paired: true,
+  },
+  {
+    slug: 'maison-lacquer',
+    index: '03',
+    tag: 'LUXURY STUDIO LANDING PAGE',
+    tone: 'lacquer',
+    layout: 'spread-tall',
+    paired: true,
+  },
+  {
+    slug: 'project-odysseus',
+    index: '04',
+    tag: 'CO-FOUNDED · EDUCATION PLATFORM',
+    tone: 'education',
+    layout: 'reversed',
+    paired: false,
+  },
 ]
 
-function ProjectArtwork({project}) {
-  const capture=project.showcase || project.preview
-  if(project.slug==='project-odysseus')return <div className="showcase-brand-art" role="img" aria-label="Project Odysseus brand illustration, not a website screenshot">
-    <span className="brand-art-mark" aria-hidden="true">O<span>.</span></span>
-    <div><p>PROJECT ODYSSEUS</p><strong>Academic support.<br/>Real progress.</strong><small>CAPS-ALIGNED TUTORING</small></div>
-    <span className="showcase-art-caption">EDITORIAL PROJECT ART</span>
-  </div>
-  return <div className="showcase-device">
-    <div className="showcase-screen">
-      {capture ? <div className="showcase-capture"><Image src={capture.src} alt={capture.alt} fill sizes="(max-width: 760px) 88vw, 600px"/></div> : <ProjectVisual project={project}/>}
-      <span className="showcase-art-caption">{project.showcase?.label || (project.preview ? 'Website screenshot' : 'Project illustration')}</span>
-    </div>
-    <div className="showcase-device-base" aria-hidden="true"/>
-  </div>
+const systemBuilds = [
+  {
+    slug: 'order-matching-engine',
+    index: '05',
+    tag: 'SYSTEMS ENGINEERING · LIVE APP',
+    tone: 'market',
+  },
+  {
+    slug: 'footballengineering',
+    index: '06',
+    tag: 'COMPUTER VISION · SPORTS ANALYTICS',
+    tone: 'vision',
+  },
+]
+
+function ShowcaseCard({ item, compact = false }) {
+  const project = projects.find((value) => value.slug === item.slug)
+  if (!project) return null
+  return (
+    <article
+      className={`showcase-row${item.layout ? ` showcase-${item.layout}` : ''}${compact ? ' showcase-compact' : ''}`}
+      data-showcase={item.tone}
+      data-project-slug={item.slug}
+      key={item.slug}
+      aria-labelledby={'showcase-' + item.slug}
+      data-spotlight-target
+    >
+      <span className="showcase-motion-line" aria-hidden="true" />
+      <div className="showcase-copy">
+        <div className="showcase-meta eyebrow">
+          <span className="showcase-index">{item.index}</span>
+          <span className="showcase-sep" aria-hidden="true">/</span>
+          <span>{item.tag}</span>
+        </div>
+        <h3 id={'showcase-' + item.slug}>{project.title}</h3>
+        {project.status && <p className="showcase-status eyebrow">{project.status}</p>}
+        <p className="showcase-description">{project.description}</p>
+        <div className="showcase-actions">
+          {project.demo && (
+            <a className="site-button primary-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">
+              Launch {project.category === 'Websites' ? 'site' : 'app'} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+          <ProjectTransitionLink
+            className={`site-button ${project.demo ? 'outline-button' : 'primary-button'}`}
+            data-magnetic
+            href={'/projects/' + project.slug}
+          >
+            Case study <ArrowUpRight size={15} aria-hidden="true" />
+          </ProjectTransitionLink>
+        </div>
+      </div>
+      <div className="showcase-art">
+        <div className="showcase-reveal" data-showcase-reveal>
+          <div className="showcase-depth" data-showcase-art>
+            <LaptopPreview
+              cover={projectCovers[item.slug]}
+              paired={Boolean(item.paired)}
+              sizes={compact ? '(max-width: 760px) 84vw, 480px' : '(max-width: 760px) 88vw, 660px'}
+            />
+          </div>
+        </div>
+      </div>
+    </article>
+  )
 }
 
 export function FeaturedShowcase() {
-  return <div className="shell">
-    <div className="showcase-list">
-      {selected.map((item,index)=>{
-        const project=projects.find(value=>value.slug===item.slug)
-        if(!project)return null
-        const source=projectRepo(project)
-        return <article className="showcase-row" data-showcase={item.tone} key={item.slug} aria-labelledby={'showcase-'+item.slug} data-spotlight-target>
-          <span className="showcase-number" aria-hidden="true">0{index+1}</span><span className="showcase-motion-line" aria-hidden="true"/>
-          <div className="showcase-copy">
-            <h3 id={'showcase-'+item.slug}>{project.title}</h3>
-            <p className="eyebrow showcase-category">{item.label}</p>
-            {project.status && <p className="showcase-status">{project.status}</p>}
-            <p className="showcase-description">{project.description}</p>
-            <div className="showcase-actions">
-              {project.demo ? <a className="site-button primary-button" data-magnetic href={project.demo} target="_blank" rel="noreferrer">Launch {project.category==='Websites'?'site':'app'} <ArrowUpRight size={16} aria-hidden="true"/></a> : source ? <a className="site-button primary-button" data-magnetic href={source} target="_blank" rel="noreferrer">View source <ArrowUpRight size={16} aria-hidden="true"/></a> : null}
-              <ProjectTransitionLink className="site-button outline-button" data-magnetic href={'/projects/'+project.slug}>Case study <ArrowUpRight size={15} aria-hidden="true"/></ProjectTransitionLink>
-              {project.demo && source && <a className="showcase-source" href={source} target="_blank" rel="noreferrer">Source <ArrowUpRight size={15} aria-hidden="true"/></a>}
-            </div>
+  return (
+    <div className="shell">
+      <div className="showcase-list">
+        {webBuilds.map((item) => <ShowcaseCard key={item.slug} item={item} />)}
+      </div>
+
+      <div className="showcase-chapter-bar">
+        <span className="eyebrow">SOFTWARE &amp; INTELLIGENT SYSTEMS</span>
+        <span className="showcase-chapter-note">Beyond websites — interactive web apps, systems engineering &amp; computer vision.</span>
+      </div>
+
+      <div className="showcase-list showcase-systems-grid">
+        {systemBuilds.map((item) => <ShowcaseCard key={item.slug} item={item} compact />)}
+      </div>
+
+      <div className="showcase-all">
+        <ProjectTransitionLink href="/projects" className="showcase-archive-banner" data-spotlight-target>
+          <div>
+            <span className="eyebrow">{String(projects.length).padStart(2, '0')} SHIPPED BUILDS</span>
+            <strong>View all projects</strong>
           </div>
-          <div className="showcase-art"><div className="showcase-reveal" data-showcase-reveal><div className="showcase-depth" data-showcase-art><ProjectArtwork project={project}/></div></div></div>
-        </article>
-      })}
+          <span className="showcase-archive-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
+        </ProjectTransitionLink>
+      </div>
     </div>
-    <div className="showcase-all"><ProjectTransitionLink href="/projects" className="text-link">View all projects <ArrowRight size={18} aria-hidden="true"/></ProjectTransitionLink></div>
-  </div>
+  )
 }

@@ -6,7 +6,6 @@ export const metadata = socialMetadata({title:homeTitle,description:homeDescript
 
 export default function Page() {
   return <>
-    <link rel="preload" as="image" href="/approved-globe.webp"/>
     <StructuredData value={websiteSchema()}/>
     <Home />
   </>

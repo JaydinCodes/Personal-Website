@@ -1,13 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import * as Tabs from '@radix-ui/react-tabs'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Asterisk } from 'lucide-react'
-import { projectRepo, projects } from '@/data/case-studies'
+import { projects } from '@/data/case-studies'
+import { projectCovers } from '@/data/project-previews'
 import { stack } from '@/data/site'
 import ProjectVisual from './ProjectVisual'
+import { LaptopFrame } from './LaptopFrame'
 import { ProjectTransitionLink } from './RouteTransitions'
 
 const categories = ['All', 'Websites', ...new Set(projects.filter((project) => project.category !== 'Websites').map((project) => project.category))]
@@ -21,7 +24,7 @@ export function ProjectGallery() {
   useEffect(() => setReady(true), [])
 
   return <>
-    <div className="shell work-controls"><p className="eyebrow gallery-label">PROJECT INDEX / EXPLORE ALL</p>
+    <div className="shell work-controls">
       <div className="project-filters" role="group" aria-label="Filter projects">{categories.map((item) => <button key={item} type="button" aria-pressed={category === item} disabled={!ready} onClick={() => setCategory(item)}>{item}</button>)}</div>
       <div className="rail-actions">
         <span className="eyebrow rail-count" aria-live="polite">{String(items.length).padStart(2, '0')} PROJECTS</span>
@@ -31,16 +34,24 @@ export function ProjectGallery() {
     <div className="shell project-gallery" data-native-scroll data-featured={category === 'All'}>
       {items.map((project) => <motion.article key={project.slug} className="project-item" data-project={project.slug} layout={ready && !reduced ? "position" : false} initial={ready && !reduced && category !== "All" ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}>
         <div className="project-card-body">
-          <ProjectVisual project={project} />
+          <div className="project-card-art">
+            <LaptopFrame>
+              {project.category === 'Websites' && projectCovers[project.slug]
+                ? <div className="archive-site-capture" data-crop-top={projectCovers[project.slug].cropTop || undefined} data-align-left={projectCovers[project.slug].alignLeft || undefined}>
+                    <Image src={projectCovers[project.slug].src} alt={projectCovers[project.slug].alt} fill sizes="(max-width: 620px) 88vw, (max-width: 1000px) 44vw, 32vw" />
+                  </div>
+                : <ProjectVisual project={project} />}
+            </LaptopFrame>
+          </div>
           <div className="project-info">
             <p className="eyebrow">{project.type}<span className="project-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span></p>
             <h3><ProjectTransitionLink href={`/projects/${project.slug}`} className="project-link" aria-label={`Read ${project.title.startsWith('The ') ? '' : 'the '}${project.title} case study`}>{project.title}</ProjectTransitionLink></h3>
             <p>{project.description}</p>
           </div>
         </div>
-        <a className="project-external" href={project.demo || projectRepo(project)} target="_blank" rel="noreferrer" aria-label={`${project.standaloneApp ? 'Launch app' : project.demo ? 'Open live site' : 'View source code'}: ${project.title}`}>
-          {project.standaloneApp ? 'Launch app' : project.demo ? 'Live site' : 'Source code'} <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        {project.demo && <a className="project-external" href={project.demo} target="_blank" rel="noreferrer" aria-label={`${project.standaloneApp ? 'Launch app' : 'Open live site'}: ${project.title}`}>
+          {project.standaloneApp ? 'Launch app' : 'Live site'} <ArrowUpRight size={15} aria-hidden="true" />
+        </a>}
       </motion.article>)}
     </div>
   </>
@@ -62,7 +73,7 @@ function StackNetwork({ active }) {
     <circle cx="160" cy="112" r="47" className="network-orbit network-orbit-inner" />
     {networkNodes.map(({ id, label, x, y }) => <g key={id} className={active === id ? 'network-active' : undefined}>
       <path className="network-edge" d={'M160 112 L' + x + ' ' + y} />
-      {active === id && <motion.path className="network-signal" d={'M160 112 L' + x + ' ' + y} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : 0.55, ease: 'easeOut' }} />}
+      {active === id && <motion.path className="network-signal" d={'M160 112 L' + x + ' ' + y} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : 0.55, ease: 'easeOut' }} />}
       <circle className="network-node" cx={x} cy={y} r={19} />
       <text x={x} y={y + 4} textAnchor="middle">{label}</text>
     </g>)}

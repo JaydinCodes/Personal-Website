@@ -1,6 +1,6 @@
 # Jaydin Morrison / Portfolio
 
-An independent software engineering portfolio built with the Next.js App Router, React, and Tailwind CSS. The public site and case studies render without a backend. GSAP and ScrollTrigger animate reveals without overriding native scrolling, and Framer Motion handles control transitions. The Three.js sculpture loads after the page and uses a 29 KiB WebP on mobile, reduced-motion devices, or when WebGL is unavailable.
+An independent software engineering portfolio built with the Next.js App Router, React, and Tailwind CSS. The public site and case studies render without a backend. GSAP and ScrollTrigger animate reveals without overriding native scrolling, and Framer Motion handles control transitions. The hero uses a responsive WebP with optional ambient motion. See [DESIGN.md](DESIGN.md) for image credits and the visual direction.
 
 ## Local development
 
@@ -15,7 +15,7 @@ Open [http://localhost:3100](http://localhost:3100). Django and Express remain a
 
 ## Content and deployment
 
-- Edit case studies and verified links in [frontend/data/case-studies.js](frontend/data/case-studies.js). New entries appear in the homepage gallery, project routes, and sitemap. `ProjectVisual` renders animated editorial diagrams; real screenshots appear separately on project pages.
+- Edit case studies and verified links in [frontend/data/case-studies.js](frontend/data/case-studies.js). New entries appear in the archive, project routes, and sitemap. The curated homepage covers and captions live in [FeaturedShowcase.jsx](frontend/components/FeaturedShowcase.jsx).
 - Update services, skill groups, and the technology strip in [frontend/data/site.js](frontend/data/site.js). Keep claims tied to project evidence.
 - Deploy to Vercel with the Next.js preset, `frontend` as the root directory, Node.js 22 or later, and the root workspace lockfile. Allow workspace files outside the root directory when configuring the project. The canonical URL is set in the case-study data.
 

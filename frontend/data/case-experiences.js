@@ -3,7 +3,6 @@
 export const caseExperiences = {
   'order-matching-engine': {
     style:'market',
-    eyebrow:'MARKET INFRASTRUCTURE / ENGINEERING STUDY',
     thesis:'Every order. A predictable outcome.',
     proof:'C++20 engine · WebAssembly browser adapter · deterministic benchmark harness',
     story:'Correctness is the first performance feature.',
@@ -26,7 +25,6 @@ export const caseExperiences = {
   },
   'portfolio-simulation': {
     style:'risk',
-    eyebrow:'QUANTITATIVE RESEARCH / RISK ENGINEERING',
     thesis:'The threshold is only half the story.',
     proof:'R simulation pipeline · loss-based risk metrics · reproducible validation',
     story:'Make uncertainty measurable, not invisible.',
@@ -49,7 +47,6 @@ export const caseExperiences = {
   },
   'footballengineering': {
     style:'vision',
-    eyebrow:'COMPUTER VISION / GRASSROOTS FOOTBALL',
     thesis:'Turn match footage into evidence coaches can use.',
     proof:'Recorded-match foundation · anonymous tracks · confidence-aware possession',
     story:'A trustworthy observation is more valuable than a confident guess.',
@@ -72,7 +69,6 @@ export const caseExperiences = {
   },
   'youtube-trending-analysis': {
     style:'analytics',
-    eyebrow:'DATA ENGINEERING / HISTORICAL ANALYTICS',
     thesis:'Good analysis begins before the chart.',
     proof:'Daily batch ETL · normalized fields · historical snapshot aggregates',
     story:'Treat data quality as part of the product.',
@@ -94,7 +90,6 @@ export const caseExperiences = {
   },
   'project-odysseus': {
     style:'education',
-    eyebrow:'EDUCATION / BUSINESS & DIGITAL PRODUCT',
     thesis:'Tutoring that understands more than the mark.',
     proof:'Co-founded tutoring business · CAPS-aligned support · public website',
     story:'Design around the learner, not just the landing page.',

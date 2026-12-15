@@ -30,9 +30,17 @@
 .bespoke-detail .detail-stack { padding:11px 0 0; border:0; background:transparent; }
 .bespoke-detail .detail-stack h2 { font-size:10px; color:var(--case-soft); }
 .bespoke-detail .detail-stack li { border-color:var(--case-rule); color:var(--case-soft); border-radius:3px; }
-.case-visual-caption { font:10px/1.5 var(--mono); color:var(--case-soft); overflow-wrap:anywhere; }
-.case-opening-foot { grid-column:1/-1; align-self:end; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px 24px; padding-top:15px; border-top:1px solid var(--case-rule); color:var(--case-soft); font-size:12px; }
-.case-opening-foot .eyebrow { color:var(--case-accent); font-size:10px; }
+.case-system-diagram {
+  max-width: 760px;
+  margin-block: 25px 0;
+}
+.case-system-diagram .project-visual {
+  aspect-ratio: 2;
+  border: 1px solid var(--case-rule);
+}
+.bespoke-detail .detail-feature figcaption { color: var(--case-soft); }
+.bespoke-detail[data-case-style='education'] .detail-feature figcaption { color: #514566; }
+.case-opening-foot { grid-column:1/-1; align-self:end; padding-top:15px; border-top:1px solid var(--case-rule); color:var(--case-soft); font-size:12px; }
 .bespoke-detail[data-case-style='risk'] .case-opening { grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); background:radial-gradient(ellipse at 83% 44%,#4c3b6855,transparent 64%),#211c32; }
 .bespoke-detail[data-case-style='risk'] .detail-feature .project-visual { --diagram-bg:#1a1529; aspect-ratio:1.85; }
 .bespoke-detail[data-case-style='risk'] .case-opening::before { background:repeating-radial-gradient(ellipse at 85% 50%,transparent 0 38px,#d5c3ff15 39px 40px); mask-image:linear-gradient(90deg,transparent,#000); }
@@ -44,7 +52,7 @@
 .bespoke-detail[data-case-style='analytics'] .case-opening::before { background:repeating-linear-gradient(0deg,transparent 0 35px,#9dd5ff16 35px 36px); }
 .bespoke-detail[data-case-style='education'] .case-opening { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); background:radial-gradient(ellipse at 92% 10%,#ece4ff,transparent 73%),#f2efe8; color:#231d35; border-color:#c6bddb; }
 .bespoke-detail[data-case-style='education'] .case-opening::before { background:repeating-linear-gradient(135deg,transparent 0 42px,#594b9311 42px 43px); }
-.bespoke-detail[data-case-style='education'] .case-opening :is(.section-mark,.section-mark span,.case-thesis,.detail-intro>p:last-of-type,.case-visual-caption,.case-opening-foot,.case-opening-foot .eyebrow) { color:#4d3e71; }
+.bespoke-detail[data-case-style='education'] .case-opening :is(.section-mark,.section-mark span,.case-thesis,.detail-intro>p:last-of-type,.case-opening-foot) { color:#4d3e71; }
 .bespoke-detail[data-case-style='education'] .case-opening-foot { border-color:#c6bddb; }
 .bespoke-detail[data-case-style='education'] .case-opening .primary-button { background:#30254e; color:#fff; }
 .bespoke-detail[data-case-style='education'] .case-opening .primary-button:hover { background:#514174; }
@@ -61,9 +69,8 @@
 .case-story { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(24px,5vw,80px); }
 .case-story .case-editorial-heading { align-content:start; margin-bottom:0; }
 .case-decisions { display:grid; gap:0; min-width:0; }
-.case-decisions article { display:grid; grid-template-columns:38px minmax(0,1fr); gap:14px; padding-block:19px; border-top:1px solid var(--line); }
+.case-decisions article { padding-block:19px; border-top:1px solid var(--line); }
 .case-decisions article:first-child { padding-top:0; border-top:0; }
-.case-decisions article>span { color:var(--case-accent); padding-top:5px; }
 .case-decisions h3 { font-size:clamp(21px,2.3vw,30px); font-weight:580; letter-spacing:-.035em; line-height:1.18; margin-bottom:8px; }
 .case-decisions p,.case-scope p:not(.eyebrow) { color:var(--case-soft); font-size:15px; line-height:1.65; }
 .case-pipeline { position:relative; background:var(--case-field); border:1px solid var(--case-rule); border-radius:7px; padding:clamp(16px,2.6vw,34px); overflow:clip; }
@@ -154,12 +161,15 @@
  .case-pipeline-track { display:none; }
 }
 @media(max-width:760px) {
+ .bespoke-detail .detail-back { margin-block: 8px 15px; }
+ .bespoke-detail .case-opening { border-radius: 3px; }
+ .bespoke-detail .detail-intro .section-mark { margin-bottom: 11px; }
+ .case-system-diagram .project-visual { aspect-ratio: 1.6; }
  .case-opening,.bespoke-detail[data-case-style] .case-opening { grid-template-columns:minmax(0,1fr); padding:21px; gap:24px; }
  .bespoke-detail .detail-intro h1 { font-size:clamp(39px,9.5vw,64px); }
  .case-thesis { margin-top:14px; }
  .bespoke-detail .detail-actions { margin-top:17px; }
- .case-opening-foot { gap:7px; }
- .case-opening-foot span:last-child { max-width:100%; overflow-wrap:anywhere; }
+
  .case-story,.case-scope { grid-template-columns:minmax(0,1fr); gap:22px; }
  .case-pipeline-stages button { grid-template-columns:18px minmax(0,1fr); gap:5px; }
  .case-pipeline-stages button svg { display:none; }

@@ -9,6 +9,31 @@ const liveSites = {
 }
 const slugs = ['footballengineering', 'order-matching-engine', 'portfolio-simulation', 'trajectory', 'payment-processing', 'video-platform', 'youtube-trending-analysis', 'cipher-engine', ...Object.keys(liveSites), 'project-odysseus']
 
+test('the portrait and project imagery load when scrolled into view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  for (const [project, caption] of [
+    ['kit', null],
+    ['coffee', null],
+    ['lacquer', null],
+    ['education', null],
+    ['market', 'Sample orders'],
+    ['vision', 'Editorial match photo'],
+  ]) {
+    const row = page.locator(`.showcase-row[data-showcase="${project}"]`)
+    const images = row.getByRole('img')
+    await images.first().scrollIntoViewIfNeeded()
+    for (const image of await images.all()) {
+      await expect.poll(() => image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0)
+    }
+    if (caption) await expect(row.locator('figcaption')).toHaveText(caption)
+    else await expect(row.locator('figcaption')).toHaveCount(0)
+  }
+  const portrait = page.getByRole('img', { name: 'Jaydin Morrison in profile' })
+  await portrait.scrollIntoViewIfNeeded()
+  await expect.poll(() => portrait.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0)
+})
+
 test('project diagrams play in view and headings reveal on scroll', async ({ page }) => {
   test.setTimeout(90000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -75,21 +100,18 @@ test('project diagrams play in view and headings reveal on scroll', async ({ pag
   await expect(page.getByRole('button', { name: /^(pause|play) /iu })).toHaveCount(0)
 })
 
-test('websites show animated diagrams, real screenshots and verified links', async ({ page, request }) => {
+test('websites show real screenshots and verified links', async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }))
   await page.goto('/projects', { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Websites', exact: true }).click()
   await expect(page.locator('.project-item')).toHaveCount(Object.keys(liveSites).length + 1)
-  const siteCovers = page.locator('.project-gallery .diagram-web-art')
-  await expect(siteCovers).toHaveCount(Object.keys(liveSites).length + 1)
-  for (const cover of await siteCovers.all()) {
-    await cover.evaluate((art) => art.closest('figure').scrollIntoView({ block: 'center' }))
-    await expect(cover).toHaveCSS('animation-name', 'diagram-arrival')
-    await expect.poll(() => cover.evaluate((art) => Boolean(art.getAnimations()[0]?.currentTime))).toBe(true)
+  const siteCaptures = page.locator('.project-gallery .archive-site-capture img')
+  await expect(siteCaptures).toHaveCount(Object.keys(liveSites).length + 1)
+  for (const img of await siteCaptures.all()) {
+    await img.scrollIntoViewIfNeeded()
+    await expect.poll(() => img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0)
   }
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(siteCovers.first()).toHaveCSS('animation-name', 'none')
   await expect(page.getByRole('link', { name: 'Open live site: The Kit Locker' })).toHaveAttribute('href', liveSites['the-kit-locker'])
   for (const [slug, site] of Object.entries(liveSites)) {
     const route = `/projects/${slug}`
@@ -99,7 +121,7 @@ test('websites show animated diagrams, real screenshots and verified links', asy
   }
   await page.getByRole('link', { name: 'Read The Kit Locker case study' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Kit Locker')
-  await expect(page.locator('.detail-feature .diagram-packets')).toHaveCount(1)
+  await expect(page.locator('.detail-feature [data-laptop-frame] img')).toHaveCount(1)
   const walkthrough = page.getByRole('region', { name: 'Interface walkthrough' })
   await expect(walkthrough.locator('figcaption')).toHaveCount(2)
   await expect(walkthrough.getByText('Both paths stay visible')).toBeVisible()
@@ -108,9 +130,10 @@ test('websites show animated diagrams, real screenshots and verified links', asy
     await expect.poll(() => preview.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
   }
   await expect(page.getByRole('link', { name: 'Open live site' })).toHaveAttribute('href', liveSites['the-kit-locker'])
-  await expect(page.getByRole('link', { name: 'View source' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /view source/iu })).toHaveCount(0)
   await page.goto('/projects/wby-games', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('link', { name: 'View source' })).toHaveAttribute('href', 'https://github.com/JaydinCodes/wby')
+  await expect(page.getByRole('link', { name: 'Open live site' })).toHaveAttribute('href', liveSites['wby-games'])
+  await expect(page.getByRole('link', { name: /view source/iu })).toHaveCount(0)
 })
 
 test('homepage navigation, project filters, details, services, and enquiry links', async ({ page }) => {
@@ -119,15 +142,15 @@ test('homepage navigation, project filters, details, services, and enquiry links
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Building digital products, intelligent systems & modern web experiences.')
-  await expect(page.locator('#about img')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('I build digital products and intelligent systems.')
+  await expect(page.locator('#about').getByRole('img', { name: 'Jaydin Morrison in profile' })).toBeVisible()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
   await page.getByRole('link', { name: 'View work' }).click()
   await expect(page).toHaveURL(/#projects$/)
-  await page.getByRole('link', { name: 'View all projects' }).click()
+  await page.getByRole('link', { name: /View all projects/iu }).click()
   await expect(page).toHaveURL(/\/projects$/u)
   const gallery = page.locator('.project-gallery')
   await expect(gallery).toHaveCSS('display', 'grid')
@@ -137,21 +160,18 @@ test('homepage navigation, project filters, details, services, and enquiry links
   await expect(page.locator('.project-item')).toHaveCount(2)
   await page.getByRole('link', { name: /read the portfolio simulation/iu }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Portfolio Simulation Engine')
-  await expect(page.getByRole('link', { name: 'View source' })).toHaveAttribute('href', 'https://github.com/JaydinCodes/portfolio-simulation')
+  await expect(page.getByRole('link', { name: 'Launch app' })).toHaveAttribute('href', 'https://portfolio-simulation-j6r3.vercel.app/')
+  await expect(page.getByRole('link', { name: /view source/iu })).toHaveCount(0)
   await page.getByRole('link', { name: /next case study/iu }).click()
   await expect(page.getByRole('link', { name: /open live preview/iu })).toHaveAttribute('href', 'https://trajectory-eta-nine.vercel.app/')
   await page.getByRole('link', { name: 'All projects' }).click()
   await expect(page).toHaveURL(/\/projects$/u)
   await page.getByRole('link', { name: 'Capabilities', exact: true }).click()
   await expect(page).toHaveURL(/#services$/)
-  await page.getByText('Explore freelance services', {exact:true}).click()
-  for (const service of await page.locator('.service-item').all()) {
-    await service.locator('summary').click()
-    await expect(service.getByRole('link')).toHaveAttribute('href', /^\/\?service=[a-z]+#project-brief$/u)
+  for (const service of await page.locator('.studio-service-card').all()) {
+    await expect(service.getByRole('link', { name: /discuss this service/iu })).toHaveAttribute('href', /^\/\?service=[a-z]+#project-brief$/u)
     await expect(service.locator('li')).toHaveCount(3)
-    await service.locator('summary').click()
   }
-  await page.getByText('Explore the technology stack', {exact:true}).click()
   const frontend = page.getByRole('tab', { name: /frontend development/iu })
   await frontend.focus()
   await page.keyboard.press('ArrowDown')
@@ -169,9 +189,7 @@ test('service links preselect the project brief and prepare a draft on mobile', 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#services', { waitUntil: 'domcontentloaded' })
-  await page.getByText('Explore freelance services', {exact:true}).click()
-  const automation = page.locator('.service-item').filter({ hasText: 'Business automation' })
-  await automation.locator('summary').click()
+  const automation = page.locator('.studio-service-card').filter({ hasText: 'Business automation' })
   await automation.getByRole('link', { name: 'Discuss this service' }).click()
   await expect(page).toHaveURL(/\?service=automation#project-brief$/u)
   const brief = page.getByRole('region', { name: 'Project brief' })
@@ -223,17 +241,15 @@ test('mobile menu, reduced motion, fallback art and overflow', async ({ browser 
   }
 })
 
-test('approved artwork loads and reacts to desktop pointer movement', async ({ page, request }, testInfo) => {
+test('hero artwork loads and reacts to desktop pointer movement', async ({ page }, testInfo) => {
   await page.setViewportSize({width:1440,height:900})
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/',{waitUntil:'domcontentloaded'})
   const stage=page.locator('.creative-stage')
   await expect(stage).toHaveAttribute('data-motion-state','running')
-  const asset=await request.get('/approved-globe.webp')
-  expect(asset.ok()).toBe(true)
-  expect(asset.headers()['content-type']).toContain('image/webp')
-  expect((await asset.body()).length).toBeGreaterThan(4000)
-  await expect(stage.locator('.sculpture-still')).toHaveCSS('background-image',/approved-globe\.webp/u)
+  const artwork = stage.locator('.sculpture-still')
+  await expect.poll(() => artwork.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+  await expect(artwork).toHaveAttribute('src', /editorial-globe\.webp/u)
   await page.mouse.move(1050,240)
   await expect.poll(()=>stage.evaluate(element=>element.style.getPropertyValue('--scene-x'))).not.toBe('')
   const x=await stage.evaluate(element=>element.style.getPropertyValue('--scene-x'))
@@ -261,22 +277,26 @@ test('all project routes, robot policy, sitemap, static art, and OG image respon
   expect((await request.get('/cipher-regression.png')).ok()).toBe(true)
 })
 
-test('selected work has five vertical showcases, truthful links and a complete archive', async ({page},testInfo)=>{
+test('selected work links to six featured projects and a complete archive', async ({page},testInfo)=>{
   await page.setViewportSize({width:1440,height:900})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/#projects',{waitUntil:'domcontentloaded'})
   const rows=page.locator('.showcase-row')
-  await expect(rows).toHaveCount(5)
-  await expect(rows.nth(0).locator('h3')).toHaveText('FootballEngineering')
-  await expect(rows.nth(1).locator('h3')).toHaveText('Order Matching Engine')
-  await expect(rows.nth(2).locator('h3')).toHaveText('Project Odysseus')
-  await expect(rows.nth(0).getByRole('link',{name:'View source'})).toHaveAttribute('href','https://github.com/JaydinCodesAgain/footballengineering')
-  await expect(rows.nth(2).getByRole('link',{name:'Launch site'})).toHaveAttribute('href','https://projectodysseus.live/')
-  await expect(rows.nth(1).getByText('Project illustration')).toBeVisible()
+  await expect(rows).toHaveCount(6)
+  await expect(rows.nth(0).locator('h3')).toHaveText('The Kit Locker')
+  await expect(rows.nth(1).locator('h3')).toHaveText('CoffFREE')
+  await expect(rows.nth(2).locator('h3')).toHaveText('Maison Lacquer')
+  await expect(rows.nth(3).locator('h3')).toHaveText('Project Odysseus')
+  await expect(rows.nth(4).locator('h3')).toHaveText('Order Matching Engine')
+  await expect(rows.nth(5).locator('h3')).toHaveText('FootballEngineering')
+  await expect(rows.nth(0).getByRole('link',{name:'Launch site'})).toHaveAttribute('href','https://kitroom-beta.vercel.app/')
+  await expect(rows.nth(5).getByRole('link',{name:'Case study'})).toHaveAttribute('href','/projects/footballengineering')
+  await expect(rows.nth(5).getByRole('link',{name:/source/iu})).toHaveCount(0)
+  await expect(rows.nth(3).getByRole('link',{name:'Launch site'})).toHaveAttribute('href','https://projectodysseus.live/')
   await expect(page.locator('.lab-panel,.architecture-section,.featured-track')).toHaveCount(0)
   await expect(page.locator('.reading-progress')).toBeHidden()
   await page.screenshot({path:testInfo.outputPath('creative-work.png'),animations:'disabled'})
-  await rows.nth(0).getByRole('link',{name:'Case study'}).click()
+  await rows.nth(5).getByRole('link',{name:'Case study'}).click()
   await expect(page.getByRole('heading',{level:1})).toHaveText('FootballEngineering')
   await expect(page.locator('.detail-status')).toContainText('In development')
   await expect(page.locator('.creative-detail-output img')).toBeVisible()
@@ -286,7 +306,6 @@ test('selected work has five vertical showcases, truthful links and a complete a
   await page.getByRole('button',{name:'AI & Vision',exact:true}).click()
   await expect(page.locator('.project-item')).toHaveCount(1)
   await page.goto('/#stack',{waitUntil:'domcontentloaded'})
-  await page.getByText('Explore the technology stack',{exact:true}).click()
   await page.getByRole('tab',{name:/backend development/iu}).click()
   await expect(page.getByRole('tabpanel').locator('.network-active text')).toHaveText('API')
   await expect(page.getByRole('tabpanel').locator('.network-node[r="19"]')).toHaveCount(6)
@@ -371,19 +390,22 @@ test('creative showcase and archive fit mobile without hiding overflowing conten
     await page.setViewportSize({width,height:844})
     await page.goto('/#projects',{waitUntil:'domcontentloaded'})
     const rows=page.locator('.showcase-row')
-    await expect(rows).toHaveCount(5)
+    await expect(rows).toHaveCount(6)
+    await expect(rows.locator('[data-laptop-frame] img')).toHaveCount(6)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     for(const row of await rows.all()){
       const box=await row.boundingBox()
       expect(box.x+box.width).toBeLessThanOrEqual(width+.5)
     }
-    await page.getByRole('link',{name:'View all projects'}).click()
+    await page.getByRole('link',{name:/View all projects/iu}).click()
     await expect(page).toHaveURL(/\/projects$/u)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     await expect(page.locator('.project-item')).toHaveCount(slugs.length)
   }
-  await page.setViewportSize({width:390,height:844})
+  await page.setViewportSize({width:320,height:640})
   await page.goto('/',{waitUntil:'domcontentloaded'})
+  await expect(page.getByRole('link', { name: 'View work' })).toBeInViewport()
+  await page.setViewportSize({width:390,height:844})
   await page.screenshot({path:testInfo.outputPath('creative-mobile.png'),animations:'disabled'})
 })
 
@@ -392,11 +414,9 @@ test('standalone applications are linked from featured work, archive and case st
   await page.emulateMedia({reducedMotion:'reduce'})
   const apps={"order-matching-engine":"https://order-matching-engine-1bhw.vercel.app/","portfolio-simulation":"https://portfolio-simulation-j6r3.vercel.app/","youtube-trending-analysis":"https://youtubetrending-ten.vercel.app/"}
   await page.goto('/#projects',{waitUntil:'domcontentloaded'})
-  for(const [slug,url] of Object.entries(apps)){
-    const row=page.locator('.showcase-row').filter({has:page.locator('a[href="/projects/'+slug+'"]')})
-    await expect(row.getByRole('link',{name:'Launch app'})).toHaveAttribute('href',url)
-    await expect(row.getByRole('link',{name:'Launch app'})).toHaveAttribute('target','_blank')
-  }
+  const orderRow=page.locator('.showcase-row').filter({has:page.locator('a[href="/projects/order-matching-engine"]')})
+  await expect(orderRow.getByRole('link',{name:'Launch app'})).toHaveAttribute('href',apps['order-matching-engine'])
+  await expect(orderRow.getByRole('link',{name:'Launch app'})).toHaveAttribute('target','_blank')
   await page.goto('/projects',{waitUntil:'domcontentloaded'})
   for(const [slug,url] of Object.entries(apps)){
     await expect(page.locator('.project-item[data-project="'+slug+'"]').getByRole('link',{name:/Launch app/})).toHaveAttribute('href',url)
@@ -404,7 +424,7 @@ test('standalone applications are linked from featured work, archive and case st
   for(const [slug,url] of Object.entries(apps)){
     await page.goto('/projects/'+slug,{waitUntil:'domcontentloaded'})
     await expect(page.getByRole('link',{name:'Launch app'})).toHaveAttribute('href',url)
-    await expect(page.getByRole('link',{name:'View source'})).toBeVisible()
+    await expect(page.getByRole('link',{name:/view source/iu})).toHaveCount(0)
   }
 })
 
@@ -414,7 +434,7 @@ test('premium showcase motion reveals artwork, changes depth and responds to a r
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/',{waitUntil:'domcontentloaded'})
   await expect(page.locator('[data-motion-engine="ready"]')).toHaveCount(1)
-  const row=page.locator('.showcase-row[data-showcase="vision"]')
+  const row=page.locator('.showcase-row[data-showcase="kit"]')
   await row.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}))
   await expect(row).toHaveAttribute('data-motion-reveal','complete')
   const mask=row.locator('[data-showcase-reveal]')
@@ -429,6 +449,10 @@ test('premium showcase motion reveals artwork, changes depth and responds to a r
   const light=await row.evaluate(element=>element.style.getPropertyValue('--spot-x'))
   await page.mouse.move(bounds.x+bounds.width*.82,bounds.y+bounds.height*.45)
   await expect.poll(()=>row.evaluate(element=>element.style.getPropertyValue('--spot-x'))).not.toBe(light)
+  const laptop = row.locator('[data-laptop-frame]')
+  const hardware = laptop.locator('[data-laptop-hardware]')
+  await laptop.hover()
+  await expect(hardware).not.toHaveCSS('transform', 'none')
   const button=row.getByRole('link',{name:'Case study'})
   await button.hover({position:{x:8,y:8}})
   await expect(button).toHaveAttribute('data-magnet-active','true')
@@ -436,6 +460,7 @@ test('premium showcase motion reveals artwork, changes depth and responds to a r
   await page.mouse.move(4,4)
   await expect(row).not.toHaveAttribute('data-spotlight','active')
   await expect(button).not.toHaveAttribute('data-magnet-active','true')
+  await expect(hardware).toHaveCSS('transform', 'none')
   await page.screenshot({path:testInfo.outputPath('premium-showcase.png'),animations:'disabled'})
   const second=page.locator('.showcase-row[data-showcase="market"]')
   await second.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}))
@@ -446,6 +471,41 @@ test('premium showcase motion reveals artwork, changes depth and responds to a r
   await expect(button).toHaveCSS('translate','none')
   await expect(page.locator('.reading-progress')).toBeHidden()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(1440)
+})
+
+test('laptop lid opens on native scroll on a touch viewport and honours reduced motion', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'no-preference',
+  })
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('[data-motion-engine="ready"]')).toHaveCount(1)
+    const laptop = page.locator('.showcase-row').first().locator('[data-laptop-frame]')
+    const lid = laptop.locator('[data-laptop-lid]')
+    const pose = laptop.locator('[data-laptop-pose]')
+    const scrollToPosition = (fraction) => laptop.evaluate((element, progress) => {
+      const documentTop = element.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: documentTop - window.innerHeight * progress, behavior: 'instant' })
+    }, fraction)
+    await scrollToPosition(.88)
+    const lidPitch = () => lid.evaluate((element) => {
+      const transform = getComputedStyle(element).transform
+      return transform === 'none' ? 0 : Math.abs(new DOMMatrixReadOnly(transform).m23)
+    })
+    await expect.poll(lidPitch).toBeGreaterThan(.25)
+    await scrollToPosition(.28)
+    await expect.poll(lidPitch).toBeCloseTo(0, 2)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await scrollToPosition(.88)
+    await expect(lid).toHaveCSS('transform', 'none')
+    await expect(pose).toHaveCSS('transform', 'none')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  } finally {
+    await page.close()
+  }
 })
 
 test('shared-title project transitions complete and ordinary navigation remains available', async ({page})=>{
@@ -483,7 +543,7 @@ test('five bespoke case studies preserve links and expose evidence and keyboard-
   const cases=[
     ['order-matching-engine','market','https://order-matching-engine-1bhw.vercel.app/','Launch app'],
     ['portfolio-simulation','risk','https://portfolio-simulation-j6r3.vercel.app/','Launch app'],
-    ['footballengineering','vision','https://github.com/JaydinCodesAgain/footballengineering','View source'],
+    ['footballengineering','vision',null,null],
     ['youtube-trending-analysis','analytics','https://youtubetrending-ten.vercel.app/','Launch app'],
     ['project-odysseus','education','https://projectodysseus.live/','Open live site'],
   ]
@@ -492,9 +552,10 @@ test('five bespoke case studies preserve links and expose evidence and keyboard-
     await page.goto('/projects/'+slug,{waitUntil:'domcontentloaded'})
     await expect(page.locator('main')).toHaveAttribute('data-case-style',style)
     await expect(page.getByRole('heading',{level:1})).toHaveCount(1)
-    await expect(page.getByRole('link',{name:link,exact:true})).toHaveAttribute('href',url)
-    await expect(page.locator('.case-opening .project-visual')).toHaveCount(1)
-    await expect(page.locator('.case-visual-caption')).toContainText('not an application screenshot')
+    if(link) await expect(page.getByRole('link',{name:link,exact:true})).toHaveAttribute('href',url)
+    await expect(page.getByRole('link',{name:/view source/iu})).toHaveCount(0)
+    await expect(page.locator('.case-opening [data-laptop-frame] img')).toHaveCount(1)
+    await expect(page.locator('.case-system-diagram .project-visual')).toHaveCount(1)
     await expect(page.locator('.case-pipeline-stages li')).toHaveCount(4)
     const stage=page.locator('.case-pipeline-stages button').nth(2)
     await stage.focus()
@@ -584,7 +645,7 @@ test('initial reduced motion avoids loading scroll choreography and can be re-en
 })
 
 
-test('archive title and source links match visible labels and retain card navigation', async ({ page }) => {
+test('archive title links match visible labels, omit source code links and retain card navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/projects', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.wordmark')).toHaveAccessibleName('JM/ — Jaydin Morrison home')
@@ -592,8 +653,8 @@ test('archive title and source links match visible labels and retain card naviga
   const title = card.getByRole('link', { name: 'Read the Order Matching Engine case study' })
   await expect(title).toHaveText('Order Matching Engine')
   await expect(card.getByRole('link', { name: 'Launch app: Order Matching Engine' })).toHaveAttribute('href', 'https://order-matching-engine-1bhw.vercel.app/')
-  const source = page.locator('.project-item[data-project="payment-processing"]').getByRole('link', { name: /View source code:/i })
-  await expect(source).toHaveText('Source code')
+  await expect(page.locator('.project-item[data-project="payment-processing"] .project-external')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /source code/iu })).toHaveCount(0)
   const diagram = card.locator('.project-visual')
   await diagram.scrollIntoViewIfNeeded()
   const bounds = await diagram.boundingBox()

@@ -5,11 +5,14 @@ import { motion, useReducedMotion, useSpring } from 'framer-motion'
 
 // These profiles animate the existing artwork, never substitute simulated app screenshots.
 const showcaseMotion = {
-  vision: { mask:'inset(0 100% 0 0 round 8px)', x:-24, y:0, depth:18, duration:1.05 },
-  market: { mask:'inset(100% 0 0 0 round 8px)', x:0, y:34, depth:22, duration:.94 },
-  education: { mask:'inset(0 0 100% 0 round 8px)', x:0, y:-18, depth:13, duration:.9 },
-  risk: { mask:'inset(0 50% 0 50% round 8px)', x:0, y:17, depth:19, duration:1 },
-  analytics: { mask:'inset(0 0 0 100% round 8px)', x:26, y:0, depth:16, duration:.92 },
+  kit: { mask:'inset(0 100% 0 0 round 8px)', x:-20, y:0, depth:18, duration:.72 },
+  coffee: { mask:'inset(100% 0 0 0 round 8px)', x:0, y:24, depth:16, duration:.68 },
+  lacquer: { mask:'inset(0 0 100% 0 round 8px)', x:0, y:-18, depth:16, duration:.68 },
+  vision: { mask:'inset(0 100% 0 0 round 8px)', x:-20, y:0, depth:18, duration:.72 },
+  market: { mask:'inset(100% 0 0 0 round 8px)', x:0, y:26, depth:20, duration:.68 },
+  education: { mask:'inset(0 0 100% 0 round 8px)', x:0, y:-16, depth:15, duration:.66 },
+  risk: { mask:'inset(0 50% 0 50% round 8px)', x:0, y:16, depth:19, duration:.7 },
+  analytics: { mask:'inset(0 0 0 100% round 8px)', x:22, y:0, depth:16, duration:.68 },
 }
 const fullMask = 'inset(0 0 0 0 round 8px)'
 
@@ -98,6 +101,41 @@ export function Experience({ children, lightweight = false }) {
         gsap.utils.toArray('[data-story-line]', node).forEach((line) => {
           gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: line.closest('section'), start: 'top 80%', end: 'bottom 45%', scrub: true } })
         })
+        const laptops = gsap.utils.toArray('[data-laptop-frame]', node)
+        laptops.forEach((frame) => {
+          frame.dataset.gsapLid = 'true'
+          const pose = frame.querySelector('[data-laptop-pose]')
+          const lid = frame.querySelector('[data-laptop-lid]')
+          const wake = frame.querySelector('[data-laptop-wake]')
+          const opening = gsap.timeline({
+            scrollTrigger: {
+              trigger: frame,
+              start: 'top 98%',
+              end: 'top 34%',
+              scrub: 0.85,
+              invalidateOnRefresh: true,
+            },
+          })
+          if (pose) {
+            opening.fromTo(pose, {
+              transformPerspective: 1350, y: 24, rotationX: 9, scale: .96,
+            }, {
+              y: 0, rotationX: 0, scale: 1, ease: 'none',
+            }, 0)
+          }
+          if (lid) {
+            opening.fromTo(lid, {
+              transformPerspective: 1500, transformOrigin: '50% 100%', rotationX: -74,
+            }, {
+              rotationX: 0, ease: 'none',
+            }, 0)
+          }
+          if (wake) {
+            opening.fromTo(wake, { opacity: .78 }, {
+              opacity: 0, ease: 'power1.out',
+            }, 0)
+          }
+        })
         const showcases = gsap.utils.toArray('[data-showcase]', node)
         showcases.forEach((row) => {
           const profile = showcaseMotion[row.dataset.showcase]
@@ -108,7 +146,7 @@ export function Experience({ children, lightweight = false }) {
           // No pre-hidden markup: a failed/disabled script leaves the work visible.
           // Mask, depth and hover each have a separate DOM layer.
           const timeline = gsap.timeline({
-            scrollTrigger: { trigger: row, start: 'top 87%', once: true },
+            scrollTrigger: { trigger: row, start: 'top 94%', once: true },
             onStart: () => { row.dataset.motionReveal = 'playing' },
             onComplete: () => { row.dataset.motionReveal = 'complete' },
           })
@@ -139,6 +177,7 @@ export function Experience({ children, lightweight = false }) {
           layoutObserver.disconnect()
           node.removeEventListener('toggle', toggle, true)
           showcases.forEach(row => delete row.dataset.motionReveal)
+          laptops.forEach(frame => delete frame.dataset.gsapLid)
         }
       }, node)
 
@@ -151,6 +190,13 @@ export function Experience({ children, lightweight = false }) {
             y:-profile.depth, ease:'none',
             scrollTrigger:{trigger:row,start:'top bottom',end:'bottom top',scrub:true,invalidateOnRefresh:true},
           })
+          const phone = art.querySelector('[data-phone-frame]')
+          if (phone) {
+            gsap.fromTo(phone, { y: 22 }, {
+              y: -18, ease: 'none',
+              scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: 0.7, invalidateOnRefresh: true },
+            })
+          }
         })
         gsap.utils.toArray('[data-type-track]', node).forEach((line) => {
           const direction = line.dataset.typeTrack === 'left' ? -1 : 1

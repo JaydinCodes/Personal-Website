@@ -13,7 +13,6 @@ export default defineConfig({
     baseURL,
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     trace: 'retain-on-failure',
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
   webServer: process.env.PORTFOLIO_TEST_URL ? undefined : {
     command: 'npm run start -- --hostname 127.0.0.1 --port 3100',
